@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Realisasi ADD Kab. Alor TA 2026</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f1f5f9; color: #0f172a; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen pb-10">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 shrink-0">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          </span>
+          <h1 class="text-sm sm:text-base font-bold truncate">Realisasi ADD Kab. Alor 2026</h1>
+        </div>
+        <p id="header-subtitle" class="text-[11px] sm:text-xs text-slate-300 mt-0.5 truncate">Sumber: LAMP II SK ADD 2026 • Data Dasar 09 Des 2026</p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-open-input" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
+          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+          <span>Input</span>
+        </button>
+        <button id="btn-open-export" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5 text-blue-400"></i>
+          <span class="hidden sm:inline">Export</span>
+        </button>
+        <button id="btn-audit-info" type="button" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition" title="Catatan Data">
+          <i data-lucide="info" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span class="hidden md:inline">Catatan Data</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Single-line Navigation Tabs -->
+    <nav class="bg-slate-800/90 border-t border-slate-700/80">
+      <div class="max-w-6xl mx-auto px-2 sm:px-4 flex overflow-x-auto no-scrollbar gap-1 py-1.5" id="nav-tabs">
+        <button type="button" data-tab="ringkasan" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-emerald-500 text-white">Ringkasan</button>
+        <button type="button" data-tab="semua" id="tab-btn-semua" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-300 hover:text-white hover:bg-slate-700/60">Semua Desa (158)</button>
+        <button type="button" data-tab="belum" id="tab-btn-belum" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-300 hover:text-white hover:bg-slate-700/60">Belum Selesai (42)</button>
+        <button type="button" data-tab="desember" id="tab-btn-desember" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-300 hover:text-white hover:bg-slate-700/60">Desember (120)</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+
+    <!-- 4 KPI Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4" id="kpi-grid">
+      <div class="bg-white rounded-xl p-3 sm:p-4 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500">Total Pagu ADD</span>
+          <i data-lucide="wallet" class="w-4 h-4 text-slate-400"></i>
+        </div>
+        <div id="kpi-pagu" class="text-base sm:text-xl font-extrabold text-slate-900 mt-1">-</div>
+        <div id="kpi-pagu-sub" class="text-[11px] text-slate-500 mt-0.5 truncate">-</div>
+      </div>
+
+      <div class="bg-white rounded-xl p-3 sm:p-4 shadow-sm border border-emerald-200">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-emerald-700">Sudah Cair</span>
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+        </div>
+        <div id="kpi-cair" class="text-base sm:text-xl font-extrabold text-emerald-700 mt-1">-</div>
+        <div id="kpi-cair-sub" class="text-[11px] text-emerald-600 font-medium mt-0.5 truncate">-</div>
+      </div>
+
+      <div class="bg-white rounded-xl p-3 sm:p-4 shadow-sm border border-amber-200">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-amber-700">Sisa Belum Cair</span>
+          <i data-lucide="clock" class="w-4 h-4 text-amber-500"></i>
+        </div>
+        <div id="kpi-sisa" class="text-base sm:text-xl font-extrabold text-amber-700 mt-1">-</div>
+        <div id="kpi-sisa-sub" class="text-[11px] text-amber-600 font-medium mt-0.5 truncate">-</div>
+      </div>
+
+      <div class="bg-white rounded-xl p-3 sm:p-4 shadow-sm border border-blue-200">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-blue-700">Status Desa</span>
+          <i data-lucide="building-2" class="w-4 h-4 text-blue-500"></i>
+        </div>
+        <div id="kpi-desa" class="text-base sm:text-xl font-extrabold text-slate-900 mt-1">-</div>
+        <div id="kpi-desa-sub" class="text-[11px] text-blue-600 font-medium mt-0.5 truncate">-</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: RINGKASAN -->
+    <section id="tab-ringkasan" class="tab-panel space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+          <h2 class="text-sm font-bold text-slate-800 mb-1">Status Pencairan 158 Desa</h2>
+          <p class="text-xs text-slate-500 mb-3">Desa selesai 100% vs masih memiliki sisa</p>
+          <div class="relative h-60">
+            <canvas id="chart-status"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 lg:col-span-2">
+          <h2 class="text-sm font-bold text-slate-800 mb-1">Capaian Bulan Pencairan Siltap</h2>
+          <p class="text-xs text-slate-500 mb-3">Jumlah desa berdasarkan bulan terakhir yang sudah dicairkan</p>
+          <div class="relative h-60">
+            <canvas id="chart-bulan"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-800">Realisasi vs Sisa per Kecamatan (18 Kecamatan)</h2>
+            <p class="text-xs text-slate-500">Dalam Miliar Rupiah (Rp M) • Tap baris kecamatan di bawah untuk filter</p>
+          </div>
+        </div>
+        <div class="relative h-96">
+          <canvas id="chart-kecamatan"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-800">Ringkasan per Kecamatan</h2>
+          <span class="text-xs text-slate-500">18 Kecamatan</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+              <tr>
+                <th class="px-3 py-2.5">Kecamatan</th>
+                <th class="px-3 py-2.5 text-center">Selesai</th>
+                <th class="px-3 py-2.5 text-right">Sudah Cair</th>
+                <th class="px-3 py-2.5 text-right">Belum Cair</th>
+              </tr>
+            </thead>
+            <tbody id="kec-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SEMUA DESA -->
+    <section id="tab-semua" class="tab-panel hidden space-y-3">
+      <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-200 space-y-2.5">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="search-semua" type="text" placeholder="Cari nama desa atau kecamatan..." class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="filter-kec-semua" class="w-full px-2.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="">Semua Kecamatan</option>
+          </select>
+          <select id="filter-status-semua" class="w-full px-2.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">Semua Status</option>
+            <option value="selesai">Selesai (100%)</option>
+            <option value="belum">Belum Selesai</option>
+            <option value="des">Cair di Desember</option>
+          </select>
+        </div>
+        <div id="count-semua" class="text-xs text-slate-500 font-medium">Menampilkan 158 desa</div>
+      </div>
+      <div id="list-semua" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+    </section>
+
+    <!-- TAB 3: BELUM SELESAI -->
+    <section id="tab-belum" class="tab-panel hidden space-y-3">
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 id="belum-heading" class="text-sm font-bold text-amber-900">42 Desa Belum Selesai Pencairan</h2>
+          <p class="text-xs text-amber-800 mt-0.5">Total sisa anggaran belum cair: <strong id="belum-total-sisa">-</strong></p>
+        </div>
+        <select id="filter-kec-belum" class="px-2.5 py-1.5 text-xs sm:text-sm bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+          <option value="">Semua Kecamatan</option>
+        </select>
+      </div>
+      <div id="list-belum" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+    </section>
+
+    <!-- TAB 4: DESEMBER -->
+    <section id="tab-desember" class="tab-panel hidden space-y-3">
+      <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-slate-800">Pencairan Bulan Desember</h2>
+            <p class="text-xs text-slate-500">Pilih tanggal pengantar untuk menyaring daftar desa</p>
+          </div>
+          <span id="des-total-badge" class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">120 Desa</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="des-date-chips"></div>
+      </div>
+      <div id="list-desember" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+    </section>
+
+  </main>
+
+  <!-- Modal Detail Desa -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 id="modal-desa" class="text-base font-bold">-</h3>
+          <p id="modal-kec" class="text-xs text-slate-300">-</p>
+        </div>
+        <button id="modal-close" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-4 overflow-y-auto space-y-3 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Modal Input / Update Pencairan Desa -->
+  <div id="input-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-bold flex items-center gap-2">
+          <i data-lucide="edit-3" class="w-4 h-4 text-emerald-400"></i>
+          Input / Update Pencairan Desa
+        </h3>
+        <button id="input-close" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="input-form" class="p-4 overflow-y-auto space-y-3 text-xs sm:text-sm">
+        <div>
+          <label for="edit-desa-select" class="block font-semibold text-slate-700 mb-1">Pilih Desa</label>
+          <select id="edit-desa-select" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="edit-bln" class="block font-semibold text-slate-700 mb-1">Capaian Bulan Siltap</label>
+            <select id="edit-bln" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="0">0 - Belum Cair</option>
+              <option value="1">1 - Januari</option>
+              <option value="2">2 - Februari</option>
+              <option value="3">3 - Maret</option>
+              <option value="4">4 - April</option>
+              <option value="5">5 - Mei</option>
+              <option value="6">6 - Juni</option>
+              <option value="7">7 - Juli</option>
+              <option value="8">8 - Agustus</option>
+              <option value="9">9 - September</option>
+              <option value="10">10 - Oktober</option>
+              <option value="11">11 - November</option>
+              <option value="12">12 - Desember (Selesai)</option>
+            </select>
+          </div>
+          <div>
+            <label for="edit-tgl" class="block font-semibold text-slate-700 mb-1">Tgl Pencairan Baru (DDMM)</label>
+            <input id="edit-tgl" type="text" placeholder="Contoh: 1012" maxlength="10" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="font-semibold text-slate-700">Status Komponen Operasional</div>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="edit-thp1" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+            <span>Ops. Pemberdayaan Tahap I (60%) Sudah Cair</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="edit-thp2" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+            <span>Ops. Pemberdayaan Tahap II (40%) Sudah Cair</span>
+          </label>
+          <label id="wrap-edit-persiapan" class="flex items-center gap-2 cursor-pointer hidden">
+            <input id="edit-persiapan" type="checkbox" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+            <span id="lbl-edit-persiapan">Ops. Desa Persiapan Sudah Cair</span>
+          </label>
+        </div>
+
+        <div>
+          <label for="edit-cat" class="block font-semibold text-slate-700 mb-1">Catatan (Opsional)</label>
+          <input id="edit-cat" type="text" placeholder="Tambahkan catatan jika perlu..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div id="edit-preview" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 grid grid-cols-2 gap-2 text-xs">
+          <div>
+            <div class="text-emerald-700">Estimasi Sudah Cair</div>
+            <div id="prev-cair" class="font-bold text-emerald-900 text-sm">-</div>
+          </div>
+          <div>
+            <div class="text-amber-700">Estimasi Sisa</div>
+            <div id="prev-sisa" class="font-bold text-amber-900 text-sm">-</div>
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button type="submit" id="btn-save-edit" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">Simpan &amp; Perbarui Dashboard</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Export / Import / Reset -->
+  <div id="export-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-xl overflow-hidden">
+      <div class="px-4 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-bold flex items-center gap-2">
+          <i data-lucide="folder-sync" class="w-4 h-4 text-blue-400"></i>
+          Export, Backup &amp; Reset Data
+        </h3>
+        <button id="export-close" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-2.5 text-xs sm:text-sm">
+        <button id="btn-export-csv" type="button" class="w-full flex items-center justify-between p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-semibold transition">
+          <span class="flex items-center gap-2"><i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i> Export ke CSV (Buka di Excel)</span>
+          <i data-lucide="download" class="w-4 h-4"></i>
+        </button>
+
+        <button id="btn-export-json" type="button" class="w-full flex items-center justify-between p-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 font-semibold transition">
+          <span class="flex items-center gap-2"><i data-lucide="file-json" class="w-4 h-4 text-blue-600"></i> Export Backup JSON</span>
+          <i data-lucide="download" class="w-4 h-4"></i>
+        </button>
+
+        <label class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 font-semibold cursor-pointer transition">
+          <span class="flex items-center gap-2"><i data-lucide="upload" class="w-4 h-4 text-slate-600"></i> Import Backup JSON</span>
+          <input id="input-import-json" type="file" accept=".json" class="hidden" />
+          <span class="text-xs text-slate-500">Pilih file .json</span>
+        </label>
+
+        <div class="pt-2 border-t border-slate-200">
+          <button id="btn-reset-data" type="button" class="w-full py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 font-semibold transition">
+            Reset ke Data Awal (09 Des 2026)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Catatan Audit Data -->
+  <div id="audit-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="text-sm font-bold flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+          Catatan Koreksi Rumus &amp; Validasi Data
+        </h3>
+        <button id="audit-close" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-2.5 text-xs sm:text-sm text-slate-700">
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+          <strong>1. Koreksi Kolom Total Pencairan (AC):</strong> Rumus asal belum menjumlahkan komponen P4 (kolom I, N, S, X) dan Operasional Desa Persiapan (Y). Dashboard ini sudah menghitung seluruh komponen yang telah dicairkan.
+        </div>
+        <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200">
+          <strong>2. Probur Utara (Baris 45):</strong> Teks bulan tertulis 1-6, 7-9, 10-12 (12 bulan), namun P3 dan P4 sama-sama terisi =E45/4. Duplikasi P4 sudah dikoreksi; sisa Rp 23,00 jt adalah Ops. Pemberdayaan Tahap II (40%).
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+          <strong>3. Morba (Baris 35):</strong> Sel X35 berisi rumus stray <code>=R35+W35</code> yang bukan pencairan; telah dikeluarkan dari hitungan.
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+          <strong>4. Munaseli (Baris 74):</strong> Siltap sudah 12 bulan, namun Operasional Desa Persiapan Rp 10.000.000 belum diberi warna kuning seperti 13 desa lainnya, sehingga masih dihitung belum cair.
+        </div>
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+          <strong>5. Kelengkapan Teks Bulan/Tanggal:</strong> Muriabang &amp; Bagang tetap dihitung sesuai nominal pencairan aktual.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg border border-slate-700"></div>
+
+  <script>
+    const INITIAL_DATA = [{"no": 1, "kec": "Teluk Mutiara", "desa": "Lendola", "pagu": 437822431, "cair": 437822431, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "12/05, 12/08, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 392772216, "annPersiapan": 0, "annThp1": 27030129, "annThp2": 18020086, "persiapanCair": false}, {"no": 2, "kec": "Teluk Mutiara", "desa": "Fanating", "pagu": 405723106, "cair": 405723106, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "05/06, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 360312216, "annPersiapan": 0, "annThp1": 27246534, "annThp2": 18164356, "persiapanCair": false}, {"no": 3, "kec": "Teluk Mutiara", "desa": "Motongbang", "pagu": 406439880, "cair": 406439880, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "03/06, 14/07, 26/08, 23/09/23/10/08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 355812216, "annPersiapan": 0, "annThp1": 30376598, "annThp2": 20251066, "persiapanCair": false}, {"no": 4, "kec": "Teluk Mutiara", "desa": "Air Kenari", "pagu": 411763522, "cair": 411763522, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "16/03, 18/06, 27/08, 01/12", "desDates": ["0112"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 360312216, "annPersiapan": 0, "annThp1": 30870784, "annThp2": 20580522, "persiapanCair": false}, {"no": 5, "kec": "Teluk Mutiara", "desa": "Teluk Kenari", "pagu": 399378945, "cair": 399378945, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "13/03/30/04, 09/07, 18/09, 23/09/08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 32057286, "annThp2": 21371524, "persiapanCair": false}, {"no": 6, "kec": "Teluk Mutiara", "desa": "Adang Buom", "pagu": 407077543, "cair": 407077543, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "05/05, 28/07, 21/10, 03/12", "desDates": ["0312"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 354950136, "annPersiapan": 0, "annThp1": 31276444, "annThp2": 20850963, "persiapanCair": false}, {"no": 7, "kec": "Alor Barat Laut", "desa": "Alor Kecil", "pagu": 450637548, "cair": 450637548, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "10/03, 03/06, 20/07, 30/09/03/12", "desDates": ["0312"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 413212320, "annPersiapan": 0, "annThp1": 22455137, "annThp2": 14970091, "persiapanCair": false}, {"no": 8, "kec": "Alor Barat Laut", "desa": "Alor Besar", "pagu": 441411623, "cair": 441411623, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "13/03, 18/06, 30/09, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 399232320, "annPersiapan": 0, "annThp1": 25307582, "annThp2": 16871721, "persiapanCair": false}, {"no": 9, "kec": "Alor Barat Laut", "desa": "Ampera", "pagu": 389119897, "cair": 389119897, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "05/05, 04/08, 04/12", "desDates": ["0412"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 31819105, "annThp2": 21212737, "persiapanCair": false}, {"no": 10, "kec": "Alor Barat Laut", "desa": "Dulolong", "pagu": 439959574, "cair": 439959574, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "27/04, 19/06, 24/09, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 399232320, "annPersiapan": 0, "annThp1": 24436353, "annThp2": 16290902, "persiapanCair": false}, {"no": 11, "kec": "Alor Barat Laut", "desa": "Aimoli", "pagu": 409044353, "cair": 409044353, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "03/06, 01/09, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "Termasuk Ops. Desa Persiapan", "annSiltap": 345950136, "annPersiapan": 10000000, "annThp1": 31856530, "annThp2": 21237687, "persiapanCair": true}, {"no": 12, "kec": "Alor Barat Laut", "desa": "Alila", "pagu": 399111092, "cair": 399111092, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "25/03, 01/07, 08/10, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 31896574, "annThp2": 21264383, "persiapanCair": false}, {"no": 13, "kec": "Alor Barat Laut", "desa": "Otvai", "pagu": 446242945, "cair": 446242945, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "25/03, 18/06, 24/09, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 403350240, "annPersiapan": 0, "annThp1": 25735623, "annThp2": 17157082, "persiapanCair": false}, {"no": 14, "kec": "Alor Barat Laut", "desa": "Ternate", "pagu": 403049482, "cair": 403049482, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "10/03, 18/06, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 34259608, "annThp2": 22839738, "persiapanCair": false}, {"no": 15, "kec": "Alor Barat Laut", "desa": "Ternate Selatan", "pagu": 400796338, "cair": 400796338, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "16/03, 26/06, 01/12", "desDates": ["0112"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 32907721, "annThp2": 21938481, "persiapanCair": false}, {"no": 16, "kec": "Alor Barat Laut", "desa": "Alila Selatan", "pagu": 409310979, "cair": 409310979, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "10/03, 26/06, 23/09, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 359930136, "annPersiapan": 0, "annThp1": 29628506, "annThp2": 19752337, "persiapanCair": false}, {"no": 17, "kec": "Alor Barat Laut", "desa": "Pulau Buaya", "pagu": 411273479, "cair": 411273479, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "11/03, 01/09, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 355812216, "annPersiapan": 0, "annThp1": 33276758, "annThp2": 22184505, "persiapanCair": false}, {"no": 18, "kec": "Alor Barat Laut", "desa": "Hulnani", "pagu": 392748238, "cair": 392748238, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "11/03, 01/07, 23/10, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 33996109, "annThp2": 22664073, "persiapanCair": false}, {"no": 19, "kec": "Alor Barat Laut", "desa": "O'amate", "pagu": 396920177, "cair": 396920177, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "16/03, 24/06, 05/10, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 30582025, "annThp2": 20388017, "persiapanCair": false}, {"no": 20, "kec": "Alor Barat Laut", "desa": "Alaang", "pagu": 409874885, "cair": 409874885, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "09/04, 04/08, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 38354850, "annThp2": 25569900, "persiapanCair": false}, {"no": 21, "kec": "Alor Barat Laut", "desa": "Lefokisu", "pagu": 395786259, "cair": 395786259, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "09/03, 15/06, 09/09, 04/12", "desDates": ["0412"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 29901674, "annThp2": 19934449, "persiapanCair": false}, {"no": 22, "kec": "Alor Barat Laut", "desa": "Bampalola", "pagu": 393200739, "cair": 370355666, "sisa": 22845073, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": false, "selesai": false, "tgl": "12/03, 23/07, 05/10, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 22845073, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 34267610, "annThp2": 22845073, "persiapanCair": false}, {"no": 23, "kec": "Alor Barat Laut", "desa": "Lewalu", "pagu": 389846176, "cair": 389846176, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "12/03, 09/06, 08/09, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 32254872, "annThp2": 21503248, "persiapanCair": false}, {"no": 24, "kec": "Alor Barat Laut", "desa": "Dulolong Barat", "pagu": 395688962, "cair": 395688962, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "26/05, 16/09, 04/12", "desDates": ["0412"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 35760544, "annThp2": 23840363, "persiapanCair": false}, {"no": 25, "kec": "Alor Barat Daya", "desa": "Probur", "pagu": 460902400, "cair": 238783312, "sisa": 222119088, "bln": 6, "blnLbl": "Bln 6 (Juni)", "thp1": true, "thp2": false, "selesai": false, "tgl": "09/09", "desDates": [], "sisaSiltap": 208790640, "sisaOps": 13328448, "sisaPersiapan": 0, "cat": "Termasuk Ops. Desa Persiapan", "annSiltap": 417581280, "annPersiapan": 10000000, "annThp1": 19992672, "annThp2": 13328448, "persiapanCair": true}, {"no": 26, "kec": "Alor Barat Daya", "desa": "Morba", "pagu": 408948461, "cair": 387746379, "sisa": 21202082, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": false, "selesai": false, "tgl": "12/05, 27/08, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 21202082, "sisaPersiapan": 0, "cat": "Koreksi rumus stray X35 (=R35+W35) dikeluarkan dari total", "annSiltap": 355943256, "annPersiapan": 0, "annThp1": 31803123, "annThp2": 21202082, "persiapanCair": false}, {"no": 27, "kec": "Alor Barat Daya", "desa": "Pintu Mas", "pagu": 511353156, "cair": 267776859, "sisa": 243576297, "bln": 6, "blnLbl": "Bln 6 (Juni)", "thp1": true, "thp2": false, "selesai": false, "tgl": "09/07", "desDates": [], "sisaSiltap": 235175172, "sisaOps": 8401125, "sisaPersiapan": 0, "cat": "Termasuk Ops. Desa Persiapan", "annSiltap": 470350344, "annPersiapan": 20000000, "annThp1": 12601687, "annThp2": 8401125, "persiapanCair": true}, {"no": 28, "kec": "Alor Barat Daya", "desa": "Wolwal", "pagu": 405974224, "cair": 405974224, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "30/04, 09/09, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 356074296, "annPersiapan": 0, "annThp1": 29939957, "annThp2": 19959971, "persiapanCair": false}, {"no": 29, "kec": "Alor Barat Daya", "desa": "Halerman", "pagu": 420673922, "cair": 420673922, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "02/09, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 355812216, "annPersiapan": 0, "annThp1": 38917024, "annThp2": 25944682, "persiapanCair": false}, {"no": 30, "kec": "Alor Barat Daya", "desa": "Kafelulang", "pagu": 408464803, "cair": 408464803, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "13/08, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 340970136, "annPersiapan": 0, "annThp1": 40496800, "annThp2": 26997867, "persiapanCair": false}, {"no": 31, "kec": "Alor Barat Daya", "desa": "Moramam", "pagu": 411602905, "cair": 411602905, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "09/06, 28/10, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 355812216, "annPersiapan": 0, "annThp1": 33474414, "annThp2": 22316276, "persiapanCair": false}, {"no": 32, "kec": "Alor Barat Daya", "desa": "Pailelang", "pagu": 414463515, "cair": 414463515, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "06/05, 08/10, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 41108028, "annThp2": 27405352, "persiapanCair": false}, {"no": 33, "kec": "Alor Barat Daya", "desa": "Wolwal Barat", "pagu": 389550678, "cair": 389550678, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "22/04, 03/08, 03/12", "desDates": ["0312"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 308128056, "annPersiapan": 0, "annThp1": 48853573, "annThp2": 32569049, "persiapanCair": false}, {"no": 34, "kec": "Alor Barat Daya", "desa": "Wolwal Tengah", "pagu": 402138899, "cair": 402138899, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "19/06, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 33713258, "annThp2": 22475505, "persiapanCair": false}, {"no": 35, "kec": "Alor Barat Daya", "desa": "Wolwal Selatan", "pagu": 390701237, "cair": 390701237, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "30/04, 13/08", "desDates": [], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 308128056, "annPersiapan": 0, "annThp1": 49543909, "annThp2": 33029272, "persiapanCair": false}, {"no": 36, "kec": "Alor Barat Daya", "desa": "Probur Utara", "pagu": 413322317, "cair": 390318277, "sisa": 23004041, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": false, "selesai": false, "tgl": "15/06, 30/09, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 23004041, "sisaPersiapan": 0, "cat": "Koreksi duplikasi P4 (P1+P2+P3 sudah 12 bln); Ops. Thp II 40% belum cair", "annSiltap": 355812216, "annPersiapan": 0, "annThp1": 34506061, "annThp2": 23004041, "persiapanCair": false}, {"no": 37, "kec": "Alor Selatan", "desa": "Kelaisi Barat", "pagu": 401992906, "cair": 401992906, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "05/06, 04/12", "desDates": ["0412"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 33625662, "annThp2": 22417108, "persiapanCair": false}, {"no": 38, "kec": "Alor Selatan", "desa": "Sidabui", "pagu": 450703250, "cair": 450703250, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "19/08, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 394968264, "annPersiapan": 0, "annThp1": 33440992, "annThp2": 22293994, "persiapanCair": false}, {"no": 39, "kec": "Alor Selatan", "desa": "Padang Alang", "pagu": 440573832, "cair": 440573832, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "15/06, 09/11, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 403350240, "annPersiapan": 0, "annThp1": 22334155, "annThp2": 14889437, "persiapanCair": false}, {"no": 40, "kec": "Alor Selatan", "desa": "Kuneman", "pagu": 442105297, "cair": 442105297, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "11/06, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "Termasuk Ops. Desa Persiapan", "annSiltap": 404830344, "annPersiapan": 10000000, "annThp1": 16364972, "annThp2": 10909981, "persiapanCair": true}, {"no": 41, "kec": "Alor Selatan", "desa": "Silaipui", "pagu": 459254907, "cair": 459254907, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "24/04, 12/08, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 422928264, "annPersiapan": 0, "annThp1": 21795986, "annThp2": 14530657, "persiapanCair": false}, {"no": 42, "kec": "Alor Selatan", "desa": "Kelaisi Tengah", "pagu": 401828141, "cair": 401828141, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "03/08, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 33526803, "annThp2": 22351202, "persiapanCair": false}, {"no": 43, "kec": "Alor Selatan", "desa": "Kiraman", "pagu": 406256310, "cair": 406256310, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "20/05, 09/09, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 371370240, "annPersiapan": 0, "annThp1": 20931642, "annThp2": 13954428, "persiapanCair": false}, {"no": 44, "kec": "Alor Selatan", "desa": "Maikang", "pagu": 392203685, "cair": 392203685, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "03/06, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 33669377, "annThp2": 22446251, "persiapanCair": false}, {"no": 45, "kec": "Alor Selatan", "desa": "Malaipea", "pagu": 404287716, "cair": 404287716, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "04/08, 04/12", "desDates": ["0412"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 35002548, "annThp2": 23335032, "persiapanCair": false}, {"no": 46, "kec": "Alor Selatan", "desa": "Tamanapui", "pagu": 393680778, "cair": 370643689, "sisa": 23037089, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": false, "selesai": false, "tgl": "04/08, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 23037089, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 34555633, "annThp2": 23037089, "persiapanCair": false}, {"no": 47, "kec": "Alor Selatan", "desa": "Lella", "pagu": 391116844, "cair": 391116844, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "15/06, 06/10, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 351548160, "annPersiapan": 0, "annThp1": 23741210, "annThp2": 15827474, "persiapanCair": false}, {"no": 48, "kec": "Alor Selatan", "desa": "Manmas", "pagu": 389015182, "cair": 389015182, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "26/08, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 31756276, "annThp2": 21170850, "persiapanCair": false}, {"no": 49, "kec": "Alor Selatan", "desa": "Subo", "pagu": 398485095, "cair": 398485095, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "05/05, 04/08, 01/12", "desDates": ["0112"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 31520975, "annThp2": 21013984, "persiapanCair": false}, {"no": 50, "kec": "Alor Timur", "desa": "Tanglapui", "pagu": 438020084, "cair": 228217037, "sisa": 209803047, "bln": 6, "blnLbl": "Bln 6 (Juni)", "thp1": true, "thp2": false, "selesai": false, "tgl": "16/09", "desDates": [], "sisaSiltap": 172975068, "sisaOps": 36827979, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 55241969, "annThp2": 36827979, "persiapanCair": false}, {"no": 51, "kec": "Alor Timur", "desa": "Kolana Selatan", "pagu": 454710859, "cair": 231505284, "sisa": 223205576, "bln": 6, "blnLbl": "Bln 6 (Juni)", "thp1": true, "thp2": false, "selesai": false, "tgl": "28/08", "desDates": [], "sisaSiltap": 206606160, "sisaOps": 16599416, "sisaPersiapan": 0, "cat": "", "annSiltap": 413212320, "annPersiapan": 0, "annThp1": 24899124, "annThp2": 16599416, "persiapanCair": false}, {"no": 52, "kec": "Alor Timur", "desa": "Padang Panjang", "pagu": 427228584, "cair": 306750359, "sisa": 120478225, "bln": 9, "blnLbl": "Bln 9 (September)", "thp1": true, "thp2": false, "selesai": false, "tgl": "18/09", "desDates": [], "sisaSiltap": 84022014, "sisaOps": 36456211, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 54684317, "annThp2": 36456211, "persiapanCair": false}, {"no": 53, "kec": "Alor Timur", "desa": "Maritaing", "pagu": 403550435, "cair": 403550435, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "20/04, 12/08, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 369792216, "annPersiapan": 0, "annThp1": 20254931, "annThp2": 13503287, "persiapanCair": false}, {"no": 54, "kec": "Alor Timur", "desa": "Elok", "pagu": 415725062, "cair": 186010846, "sisa": 229714217, "bln": 5, "blnLbl": "Bln 5 (Mei)", "thp1": true, "thp2": false, "selesai": false, "tgl": "26/05", "desDates": [], "sisaSiltap": 201804246, "sisaOps": 27909971, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 41864956, "annThp2": 27909971, "persiapanCair": false}, {"no": 55, "kec": "Alor Timur", "desa": "Tanglapui Timur", "pagu": 403941098, "cair": 376799881, "sisa": 27141217, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": false, "selesai": false, "tgl": "23/09", "desDates": [], "sisaSiltap": 0, "sisaOps": 27141217, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 40711825, "annThp2": 27141217, "persiapanCair": false}, {"no": 56, "kec": "Alor Timur", "desa": "Mausamang", "pagu": 422187624, "cair": 422187624, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "03/07, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 341068056, "annPersiapan": 0, "annThp1": 48671741, "annThp2": 32447827, "persiapanCair": false}, {"no": 57, "kec": "Alor Timur", "desa": "Belemana", "pagu": 394606217, "cair": 394606217, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "27/04, 01/09, 03/12", "desDates": ["0312"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 35110896, "annThp2": 23407264, "persiapanCair": false}, {"no": 58, "kec": "Alor Timur", "desa": "Maukuru", "pagu": 405489212, "cair": 377728750, "sisa": 27760462, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": false, "selesai": false, "tgl": "26/05", "desDates": [], "sisaSiltap": 0, "sisaOps": 27760462, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 41640694, "annThp2": 27760462, "persiapanCair": false}, {"no": 59, "kec": "Pantar", "desa": "Pandai", "pagu": 398448716, "cair": 398448716, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "01/07, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 318846024, "annPersiapan": 0, "annThp1": 47761615, "annThp2": 31841077, "persiapanCair": false}, {"no": 60, "kec": "Pantar", "desa": "Bandar", "pagu": 400730970, "cair": 400730970, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "05/05, 14/07, 01/12", "desDates": ["0112"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 308983944, "annPersiapan": 0, "annThp1": 55048215, "annThp2": 36698810, "persiapanCair": false}, {"no": 61, "kec": "Pantar", "desa": "Baolang", "pagu": 397747511, "cair": 397747511, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "10/04, 14/07, 01/12", "desDates": ["0112"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 308983944, "annPersiapan": 0, "annThp1": 53258140, "annThp2": 35505427, "persiapanCair": false}, {"no": 62, "kec": "Pantar", "desa": "Munaseli", "pagu": 428896006, "cair": 428896006, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "13/03, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "Ops. Desa Persiapan Rp 10 jt belum diwarnai/dicairkan; Termasuk Ops. Desa Persiapan", "annSiltap": 355812216, "annPersiapan": 10000000, "annThp1": 37850274, "annThp2": 25233516, "persiapanCair": true}, {"no": 63, "kec": "Pantar", "desa": "Helangdohi", "pagu": 396627341, "cair": 396627341, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "22/04, 03/07, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 308983944, "annPersiapan": 0, "annThp1": 52586038, "annThp2": 35057359, "persiapanCair": false}, {"no": 64, "kec": "Pantar", "desa": "Wailawar", "pagu": 399056641, "cair": 399056641, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "10/04, 14/07, 01/12", "desDates": ["0112"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 37781151, "annThp2": 25187434, "persiapanCair": false}, {"no": 65, "kec": "Pantar", "desa": "Bana", "pagu": 398435284, "cair": 398435284, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "13/03, 18/06, 25/11, 03/12", "desDates": ["0312"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 306519936, "annPersiapan": 0, "annThp1": 55149209, "annThp2": 36766139, "persiapanCair": false}, {"no": 66, "kec": "Pantar", "desa": "Bouweli", "pagu": 397592577, "cair": 313570563, "sisa": 84022014, "bln": 9, "blnLbl": "Bln 9 (September)", "thp1": true, "thp2": true, "selesai": false, "tgl": "27/04, 21/10", "desDates": [], "sisaSiltap": 84022014, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 36902713, "annThp2": 24601809, "persiapanCair": false}, {"no": 67, "kec": "Pantar", "desa": "Bukit Mas", "pagu": 400426331, "cair": 400426331, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "05/06, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 318846024, "annPersiapan": 0, "annThp1": 48948184, "annThp2": 32632123, "persiapanCair": false}, {"no": 68, "kec": "Pantar", "desa": "Madar", "pagu": 392157264, "cair": 280127912, "sisa": 112029352, "bln": 8, "blnLbl": "Bln 8 (Agustus)", "thp1": true, "thp2": true, "selesai": false, "tgl": "16/03, 11/09", "desDates": [], "sisaSiltap": 112029352, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 33641525, "annThp2": 22427683, "persiapanCair": false}, {"no": 69, "kec": "Alor Tengah Utara", "desa": "Lembur Barat", "pagu": 398753895, "cair": 398753895, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "13/05, 01/07, 12/08, 02/10/08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "Termasuk Ops. Desa Persiapan", "annSiltap": 345950136, "annPersiapan": 10000000, "annThp1": 25682255, "annThp2": 17121504, "persiapanCair": true}, {"no": 70, "kec": "Alor Tengah Utara", "desa": "Lembur Tengah", "pagu": 402111689, "cair": 205274000, "sisa": 196837689, "bln": 6, "blnLbl": "Bln 6 (Juni)", "thp1": true, "thp2": false, "selesai": false, "tgl": "26/08", "desDates": [], "sisaSiltap": 179965068, "sisaOps": 16872621, "sisaPersiapan": 0, "cat": "", "annSiltap": 359930136, "annPersiapan": 0, "annThp1": 25308932, "annThp2": 16872621, "persiapanCair": false}, {"no": 71, "kec": "Alor Tengah Utara", "desa": "Likwatang", "pagu": 398824054, "cair": 398824054, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "12/05, 24/09, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 316382016, "annPersiapan": 0, "annThp1": 49465223, "annThp2": 32976815, "persiapanCair": false}, {"no": 72, "kec": "Alor Tengah Utara", "desa": "Fungafeng", "pagu": 387017643, "cair": 387017643, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "20/05, 16/09, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 30557752, "annThp2": 20371835, "persiapanCair": false}, {"no": 73, "kec": "Alor Tengah Utara", "desa": "Fuisama", "pagu": 391269053, "cair": 391269053, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "09/07, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 33108598, "annThp2": 22072399, "persiapanCair": false}, {"no": 74, "kec": "Alor Tengah Utara", "desa": "Nurbenlelang", "pagu": 398813007, "cair": 398813007, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "06/05, 03/08, 03/12", "desDates": ["0312"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 31717723, "annThp2": 21145148, "persiapanCair": false}, {"no": 75, "kec": "Alor Tengah Utara", "desa": "Kafakbeka", "pagu": 391849156, "cair": 391849156, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "05/06, 01/09, 15/10, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 33456660, "annThp2": 22304440, "persiapanCair": false}, {"no": 76, "kec": "Alor Tengah Utara", "desa": "Manetwati", "pagu": 394883661, "cair": 394883661, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "03/07, 18/09, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 35277363, "annThp2": 23518242, "persiapanCair": false}, {"no": 77, "kec": "Alor Tengah Utara", "desa": "Lakwati", "pagu": 396107564, "cair": 396107564, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "07/07, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 36011705, "annThp2": 24007803, "persiapanCair": false}, {"no": 78, "kec": "Alor Tengah Utara", "desa": "Dapitau", "pagu": 392772168, "cair": 202054495, "sisa": 190717673, "bln": 6, "blnLbl": "Bln 6 (Juni)", "thp1": true, "thp2": false, "selesai": false, "tgl": "28/07", "desDates": [], "sisaSiltap": 168044028, "sisaOps": 22673645, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 34010467, "annThp2": 22673645, "persiapanCair": false}, {"no": 79, "kec": "Alor Tengah Utara", "desa": "Alim Mebung", "pagu": 405041049, "cair": 211443408, "sisa": 193597641, "bln": 6, "blnLbl": "Bln 6 (Juni)", "thp1": true, "thp2": false, "selesai": false, "tgl": "04/08", "desDates": [], "sisaSiltap": 177906108, "sisaOps": 15691533, "sisaPersiapan": 0, "cat": "Termasuk Ops. Desa Persiapan", "annSiltap": 355812216, "annPersiapan": 10000000, "annThp1": 23537300, "annThp2": 15691533, "persiapanCair": true}, {"no": 80, "kec": "Alor Tengah Utara", "desa": "Petleng", "pagu": 409127635, "cair": 208545360, "sisa": 200582276, "bln": 6, "blnLbl": "Bln 6 (Juni)", "thp1": true, "thp2": false, "selesai": false, "tgl": "03/07", "desDates": [], "sisaSiltap": 184656108, "sisaOps": 15926168, "sisaPersiapan": 0, "cat": "", "annSiltap": 369312216, "annPersiapan": 0, "annThp1": 23889252, "annThp2": 15926168, "persiapanCair": false}, {"no": 81, "kec": "Alor Tengah Utara", "desa": "Welai Selatan", "pagu": 400728444, "cair": 206828261, "sisa": 193900183, "bln": 6, "blnLbl": "Bln 6 (Juni)", "thp1": true, "thp2": false, "selesai": false, "tgl": "05/06", "desDates": [], "sisaSiltap": 168044028, "sisaOps": 25856155, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 38784233, "annThp2": 25856155, "persiapanCair": false}, {"no": 82, "kec": "Alor Tengah Utara", "desa": "Tominuku", "pagu": 395643657, "cair": 395643657, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "10/07, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 35733361, "annThp2": 23822240, "persiapanCair": false}, {"no": 83, "kec": "Alor Timur Laut", "desa": "Pido", "pagu": 403710099, "cair": 403710099, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "05/06, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 359930136, "annPersiapan": 0, "annThp1": 26267978, "annThp2": 17511985, "persiapanCair": false}, {"no": 84, "kec": "Alor Timur Laut", "desa": "Waisika", "pagu": 492684900, "cair": 492684900, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "09/06, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 459652320, "annPersiapan": 0, "annThp1": 19819548, "annThp2": 13213032, "persiapanCair": false}, {"no": 85, "kec": "Alor Timur Laut", "desa": "Kamot", "pagu": 404985570, "cair": 286508858, "sisa": 118476712, "bln": 8, "blnLbl": "Bln 8 (Agustus)", "thp1": true, "thp2": true, "selesai": false, "tgl": "24/06, 03/09", "desDates": [], "sisaSiltap": 118476712, "sisaOps": 0, "sisaPersiapan": 0, "cat": "Termasuk Ops. Desa Persiapan", "annSiltap": 355430136, "annPersiapan": 5000000, "annThp1": 26733261, "annThp2": 17822174, "persiapanCair": true}, {"no": 86, "kec": "Alor Timur Laut", "desa": "Taramana", "pagu": 413160464, "cair": 413160464, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "09/06, 12/08, 03/12", "desDates": ["0312"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 40326197, "annThp2": 26884131, "persiapanCair": false}, {"no": 87, "kec": "Alor Timur Laut", "desa": "Nailang", "pagu": 458866712, "cair": 458866712, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "22/04, 18/08, 03/12", "desDates": ["0312"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "Termasuk Ops. Desa Persiapan", "annSiltap": 426330240, "annPersiapan": 5000000, "annThp1": 16521883, "annThp2": 11014589, "persiapanCair": true}, {"no": 88, "kec": "Alor Timur Laut", "desa": "Lippang", "pagu": 404629316, "cair": 404629316, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "03/06, 02/10, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 41124756, "annThp2": 27416504, "persiapanCair": false}, {"no": 89, "kec": "Alor Timur Laut", "desa": "Kenarimbala", "pagu": 411533514, "cair": 411533514, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "09/06, 05/11, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 327846024, "annPersiapan": 0, "annThp1": 50212494, "annThp2": 33474996, "persiapanCair": false}, {"no": 90, "kec": "Alor Timur Laut", "desa": "Air Mancur", "pagu": 396120687, "cair": 396120687, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "12/05, 18/08, 03/12", "desDates": ["0312"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 36019579, "annThp2": 24013053, "persiapanCair": false}, {"no": 91, "kec": "Pantar Barat", "desa": "Baraler", "pagu": 400473553, "cair": 285156841, "sisa": 115316712, "bln": 8, "blnLbl": "Bln 8 (Agustus)", "thp1": true, "thp2": true, "selesai": false, "tgl": "30/04, 11/09", "desDates": [], "sisaSiltap": 115316712, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 32714050, "annThp2": 21809367, "persiapanCair": false}, {"no": 92, "kec": "Pantar Barat", "desa": "Kalondama", "pagu": 402814323, "cair": 402814323, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "10/03, 05/06, 28/09, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 34118512, "annThp2": 22745675, "persiapanCair": false}, {"no": 93, "kec": "Pantar Barat", "desa": "Leer", "pagu": 412079377, "cair": 352777341, "sisa": 59302036, "bln": 10, "blnLbl": "Bln 10 (Oktober)", "thp1": true, "thp2": true, "selesai": false, "tgl": "19/06, 01/12", "desDates": ["0112"], "sisaSiltap": 59302036, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 355812216, "annPersiapan": 0, "annThp1": 33760297, "annThp2": 22506865, "persiapanCair": false}, {"no": 94, "kec": "Pantar Barat", "desa": "Baranusa", "pagu": 399977511, "cair": 399977511, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "10/03, 15/06, 26/08, 08/09/08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "Format bulan '10-12'/'11-12' di sheet asal terkonversi tanggal Excel", "annSiltap": 355812216, "annPersiapan": 0, "annThp1": 26499177, "annThp2": 17666118, "persiapanCair": false}, {"no": 95, "kec": "Pantar Barat", "desa": "Blangmerang", "pagu": 427671121, "cair": 427671121, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "09/03, 24/06, 23/09, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 355812216, "annPersiapan": 0, "annThp1": 43115343, "annThp2": 28743562, "persiapanCair": false}, {"no": 96, "kec": "Pantar Barat", "desa": "Illu", "pagu": 404798839, "cair": 404798839, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "09/04, 15/06, 30/09, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 35309222, "annThp2": 23539481, "persiapanCair": false}, {"no": 97, "kec": "Pantar Barat", "desa": "Piringsina", "pagu": 395898138, "cair": 395898138, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "30/04", "desDates": [], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 35886049, "annThp2": 23924033, "persiapanCair": false}, {"no": 98, "kec": "Kabola", "desa": "Kopidil", "pagu": 406407913, "cair": 406407913, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "22/04, 24/06, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 36274666, "annThp2": 24183111, "persiapanCair": false}, {"no": 99, "kec": "Kabola", "desa": "Pante Deere", "pagu": 396924124, "cair": 396924124, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "16/09, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 36501641, "annThp2": 24334427, "persiapanCair": false}, {"no": 100, "kec": "Kabola", "desa": "Lawahing", "pagu": 433327026, "cair": 325978064, "sisa": 107348963, "bln": 9, "blnLbl": "Bln 9 (September)", "thp1": true, "thp2": false, "selesai": false, "tgl": "23/07, 08/10", "desDates": [], "sisaSiltap": 103303080, "sisaOps": 4045883, "sisaPersiapan": 0, "cat": "Termasuk Ops. Desa Persiapan", "annSiltap": 413212320, "annPersiapan": 10000000, "annThp1": 6068824, "annThp2": 4045883, "persiapanCair": true}, {"no": 101, "kec": "Kabola", "desa": "Alila Timur", "pagu": 405467030, "cair": 405467030, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "13/07, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 35710137, "annThp2": 23806758, "persiapanCair": false}, {"no": 102, "kec": "Pulau Pura", "desa": "Maru", "pagu": 398581240, "cair": 398581240, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "13/03, 05/06, 01/12", "desDates": ["0112"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 31578662, "annThp2": 21052442, "persiapanCair": false}, {"no": 103, "kec": "Pulau Pura", "desa": "Pura Utara", "pagu": 399208139, "cair": 399208139, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "03/06, 16/09, 01/12", "desDates": ["0112"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 331970136, "annPersiapan": 0, "annThp1": 40342802, "annThp2": 26895201, "persiapanCair": false}, {"no": 104, "kec": "Pulau Pura", "desa": "Pura Selatan", "pagu": 405554565, "cair": 205941725, "sisa": 199612839, "bln": 6, "blnLbl": "Bln 6 (Juni)", "thp1": true, "thp2": false, "selesai": false, "tgl": "11/06", "desDates": [], "sisaSiltap": 186955068, "sisaOps": 12657771, "sisaPersiapan": 0, "cat": "", "annSiltap": 373910136, "annPersiapan": 0, "annThp1": 18986657, "annThp2": 12657771, "persiapanCair": false}, {"no": 105, "kec": "Pulau Pura", "desa": "Pura Timur", "pagu": 396072484, "cair": 396072484, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "13/03, 15/06, 01/09, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 35990657, "annThp2": 23993771, "persiapanCair": false}, {"no": 106, "kec": "Pulau Pura", "desa": "Pura Barat", "pagu": 402096901, "cair": 402096901, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "10/03, 11/06, 23/09, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 33688059, "annThp2": 22458706, "persiapanCair": false}, {"no": 107, "kec": "Mataru", "desa": "Mataru Selatan", "pagu": 403312776, "cair": 207392652, "sisa": 195920124, "bln": 6, "blnLbl": "Bln 6 (Juni)", "thp1": true, "thp2": false, "selesai": false, "tgl": "23/07", "desDates": [], "sisaSiltap": 172975068, "sisaOps": 22945056, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 34417584, "annThp2": 22945056, "persiapanCair": false}, {"no": 108, "kec": "Mataru", "desa": "Mataru Utara", "pagu": 405612810, "cair": 405612810, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "24/06, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 359930136, "annPersiapan": 0, "annThp1": 27409604, "annThp2": 18273070, "persiapanCair": false}, {"no": 109, "kec": "Mataru", "desa": "Lakatuli", "pagu": 402890664, "cair": 207139385, "sisa": 195751279, "bln": 6, "blnLbl": "Bln 6 (Juni)", "thp1": true, "thp2": false, "selesai": false, "tgl": "13/07", "desDates": [], "sisaSiltap": 172975068, "sisaOps": 22776211, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 34164317, "annThp2": 22776211, "persiapanCair": false}, {"no": 110, "kec": "Mataru", "desa": "Mataru Timur", "pagu": 396436182, "cair": 396436182, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "01/07, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 36208875, "annThp2": 24139250, "persiapanCair": false}, {"no": 111, "kec": "Mataru", "desa": "Kamaifui", "pagu": 395467754, "cair": 395467754, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "19/06, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 35627819, "annThp2": 23751879, "persiapanCair": false}, {"no": 112, "kec": "Mataru", "desa": "Mataru Barat", "pagu": 410374806, "cair": 326946582, "sisa": 83428224, "bln": 10, "blnLbl": "Bln 10 (Oktober)", "thp1": true, "thp2": false, "selesai": false, "tgl": "03/07, 09/11", "desDates": [], "sisaSiltap": 57658356, "sisaOps": 25769868, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 38654802, "annThp2": 25769868, "persiapanCair": false}, {"no": 113, "kec": "Mataru", "desa": "Taman Mataru", "pagu": 395599476, "cair": 395599476, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "04/12", "desDates": ["0412"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 29789604, "annThp2": 19859736, "persiapanCair": false}, {"no": 114, "kec": "Pureman", "desa": "Langkuru", "pagu": 403654589, "cair": 288337877, "sisa": 115316712, "bln": 8, "blnLbl": "Bln 8 (Agustus)", "thp1": true, "thp2": true, "selesai": false, "tgl": "20/05, 09/09", "desDates": [], "sisaSiltap": 115316712, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 34622672, "annThp2": 23081781, "persiapanCair": false}, {"no": 115, "kec": "Pureman", "desa": "Purnama", "pagu": 416505325, "cair": 416505325, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "09/04, 20/07, 01/10, 01/12", "desDates": ["0112"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 42333113, "annThp2": 28222076, "persiapanCair": false}, {"no": 116, "kec": "Pureman", "desa": "Kailesa", "pagu": 408978811, "cair": 408978811, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "21/07, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 37817205, "annThp2": 25211470, "persiapanCair": false}, {"no": 117, "kec": "Pureman", "desa": "Langkuru Utara", "pagu": 410148316, "cair": 410148316, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "01/07, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 38518908, "annThp2": 25679272, "persiapanCair": false}, {"no": 118, "kec": "Pantar Timur", "desa": "Nule", "pagu": 413284568, "cair": 413284568, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "09/04, 01/07, 04/12", "desDates": ["0412"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 40400659, "annThp2": 26933773, "persiapanCair": false}, {"no": 119, "kec": "Pantar Timur", "desa": "Kaleb", "pagu": 408908882, "cair": 408908882, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "05/05, 03/09, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 355812216, "annPersiapan": 0, "annThp1": 31858000, "annThp2": 21238667, "persiapanCair": false}, {"no": 120, "kec": "Pantar Timur", "desa": "Batu", "pagu": 414462253, "cair": 414462253, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "12/03, 03/06, 02/09, 03/12", "desDates": ["0312"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "Termasuk Ops. Desa Persiapan", "annSiltap": 360312216, "annPersiapan": 10000000, "annThp1": 26490022, "annThp2": 17660015, "persiapanCair": true}, {"no": 121, "kec": "Pantar Timur", "desa": "Kaera", "pagu": 408268627, "cair": 239195341, "sisa": 169073287, "bln": 7, "blnLbl": "Bln 7 (Juli)", "thp1": true, "thp2": false, "selesai": false, "tgl": "24/07", "desDates": [], "sisaSiltap": 144145890, "sisaOps": 24927397, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 37391095, "annThp2": 24927397, "persiapanCair": false}, {"no": 122, "kec": "Pantar Timur", "desa": "Mawar", "pagu": 413001158, "cair": 413001158, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "20/04, 21/07, 04/11, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 355812216, "annPersiapan": 0, "annThp1": 34313365, "annThp2": 22875577, "persiapanCair": false}, {"no": 123, "kec": "Pantar Timur", "desa": "Merdeka", "pagu": 404606340, "cair": 404606340, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "13/05, 20/08, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "Termasuk Ops. Desa Persiapan", "annSiltap": 326244096, "annPersiapan": 10000000, "annThp1": 41017346, "annThp2": 27344897, "persiapanCair": true}, {"no": 124, "kec": "Pantar Timur", "desa": "Ombay", "pagu": 404416011, "cair": 404416011, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "11/03, 18/06, 30/09, 03/12", "desDates": ["0312"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 35079525, "annThp2": 23386350, "persiapanCair": false}, {"no": 125, "kec": "Pantar Timur", "desa": "Lekom", "pagu": 396069287, "cair": 396069287, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "26/05, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 35988738, "annThp2": 23992492, "persiapanCair": false}, {"no": 126, "kec": "Pantar Timur", "desa": "Bunga Bali", "pagu": 402434421, "cair": 402434421, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "20/04, 09/06, 18/08, 21/10/08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "Format bulan '10-12'/'11-12' di sheet asal terkonversi tanggal Excel", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 33890571, "annThp2": 22593714, "persiapanCair": false}, {"no": 127, "kec": "Pantar Timur", "desa": "Treweng", "pagu": 405650357, "cair": 347992001, "sisa": 57658356, "bln": 10, "blnLbl": "Bln 10 (Oktober)", "thp1": true, "thp2": true, "selesai": false, "tgl": "12/03, 03/11", "desDates": [], "sisaSiltap": 57658356, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 35820132, "annThp2": 23880088, "persiapanCair": false}, {"no": 128, "kec": "Pantar Timur", "desa": "Lalafang", "pagu": 397551586, "cair": 397551586, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "12/05, 04/12", "desDates": ["0412"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 36878118, "annThp2": 24585412, "persiapanCair": false}, {"no": 129, "kec": "Lembur", "desa": "Lembur Timur", "pagu": 413133947, "cair": 413133947, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "12/05, 23/09, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "Termasuk Ops. Desa Persiapan", "annSiltap": 345950136, "annPersiapan": 10000000, "annThp1": 34310287, "annThp2": 22873524, "persiapanCair": true}, {"no": 130, "kec": "Lembur", "desa": "Luba", "pagu": 397965325, "cair": 397965325, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "20/04, 04/08, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 31209113, "annThp2": 20806076, "persiapanCair": false}, {"no": 131, "kec": "Lembur", "desa": "Talwai", "pagu": 400790030, "cair": 400790030, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "14/04, 23/09, 03/12", "desDates": ["0312"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 32903936, "annThp2": 21935958, "persiapanCair": false}, {"no": 132, "kec": "Lembur", "desa": "Tulleng", "pagu": 398302320, "cair": 398302320, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "25/03, 01/07, 01/09, 04/12", "desDates": ["0412"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 31411311, "annThp2": 20940874, "persiapanCair": false}, {"no": 133, "kec": "Lembur", "desa": "Waimi", "pagu": 395550966, "cair": 395550966, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "24/04, 01/07, 30/09, 04/12", "desDates": ["0412"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 29760498, "annThp2": 19840332, "persiapanCair": false}, {"no": 134, "kec": "Lembur", "desa": "Tasi", "pagu": 390977022, "cair": 390977022, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "22/04, 20/08, 03/12", "desDates": ["0312"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 32933380, "annThp2": 21955586, "persiapanCair": false}, {"no": 135, "kec": "Pantar Tengah", "desa": "Tude", "pagu": 430393331, "cair": 430393331, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "09/04, 15/06, 16/09, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 403350240, "annPersiapan": 0, "annThp1": 16225855, "annThp2": 10817236, "persiapanCair": false}, {"no": 136, "kec": "Pantar Tengah", "desa": "Mauta", "pagu": 435052369, "cair": 415474705, "sisa": 19577664, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": false, "selesai": false, "tgl": "23/07", "desDates": [], "sisaSiltap": 0, "sisaOps": 19577664, "sisaPersiapan": 0, "cat": "", "annSiltap": 386108208, "annPersiapan": 0, "annThp1": 29366497, "annThp2": 19577664, "persiapanCair": false}, {"no": 137, "kec": "Pantar Tengah", "desa": "Muriabang", "pagu": 410513957, "cair": 410513957, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "13/03, 15/06, 16/09", "desDates": [], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "P4 sudah cair (12 bln), tgl/bln P4 belum diisi di sheet asal", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 38738292, "annThp2": 25825528, "persiapanCair": false}, {"no": 138, "kec": "Pantar Tengah", "desa": "Tubbe", "pagu": 401088679, "cair": 207044402, "sisa": 194044277, "bln": 6, "blnLbl": "Bln 6 (Juni)", "thp1": true, "thp2": false, "selesai": false, "tgl": "21/07", "desDates": [], "sisaSiltap": 168044028, "sisaOps": 26000249, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 39000374, "annThp2": 26000249, "persiapanCair": false}, {"no": 139, "kec": "Pantar Tengah", "desa": "Tamakh", "pagu": 415353803, "cair": 328866269, "sisa": 86487534, "bln": 9, "blnLbl": "Bln 9 (September)", "thp1": true, "thp2": true, "selesai": false, "tgl": "13/05, 24/09", "desDates": [], "sisaSiltap": 86487534, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 41642200, "annThp2": 27761467, "persiapanCair": false}, {"no": 140, "kec": "Pantar Tengah", "desa": "Bagang", "pagu": 405203919, "cair": 265167229, "sisa": 140036690, "bln": 7, "blnLbl": "Bln 7 (Juli)", "thp1": true, "thp2": true, "selesai": false, "tgl": "06/05", "desDates": [], "sisaSiltap": 140036690, "sisaOps": 0, "sisaPersiapan": 0, "cat": "P1+P2 = 7 bln, teks sheet asal tertulis '1-4'", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 41469518, "annThp2": 27646345, "persiapanCair": false}, {"no": 141, "kec": "Pantar Tengah", "desa": "Toang", "pagu": 396574173, "cair": 396574173, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "10/03, 29/07, 01/12", "desDates": ["0112"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 36291670, "annThp2": 24194447, "persiapanCair": false}, {"no": 142, "kec": "Pantar Tengah", "desa": "Eka Jaya", "pagu": 403278208, "cair": 403278208, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "11/06, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 40314091, "annThp2": 26876061, "persiapanCair": false}, {"no": 143, "kec": "Pantar Tengah", "desa": "Aramaba", "pagu": 439311771, "cair": 224976242, "sisa": 214335529, "bln": 6, "blnLbl": "Bln 6 (Juni)", "thp1": true, "thp2": false, "selesai": false, "tgl": "19/06", "desDates": [], "sisaSiltap": 193054104, "sisaOps": 21281425, "sisaPersiapan": 0, "cat": "", "annSiltap": 386108208, "annPersiapan": 0, "annThp1": 31922138, "annThp2": 21281425, "persiapanCair": false}, {"no": 144, "kec": "Pantar Tengah", "desa": "Delaki", "pagu": 410799115, "cair": 211884455, "sisa": 198914660, "bln": 6, "blnLbl": "Bln 6 (Juni)", "thp1": true, "thp2": false, "selesai": false, "tgl": "03/07", "desDates": [], "sisaSiltap": 172975068, "sisaOps": 25939592, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 38909387, "annThp2": 25939592, "persiapanCair": false}, {"no": 145, "kec": "Pantar Barat Laut", "desa": "Kayang", "pagu": 395393047, "cair": 395393047, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "24/04, 18/06, 23/09, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 29665747, "annThp2": 19777164, "persiapanCair": false}, {"no": 146, "kec": "Pantar Barat Laut", "desa": "Marisa", "pagu": 412026346, "cair": 412026346, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "12/05, 03/08, 01/12", "desDates": ["0112"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 355812216, "annPersiapan": 0, "annThp1": 33728478, "annThp2": 22485652, "persiapanCair": false}, {"no": 147, "kec": "Pantar Barat Laut", "desa": "Lamma", "pagu": 392536362, "cair": 392536362, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "30/04, 09/07, 01/12", "desDates": ["0112"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 33868984, "annThp2": 22579322, "persiapanCair": false}, {"no": 148, "kec": "Pantar Barat Laut", "desa": "Allumang", "pagu": 399409208, "cair": 399409208, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "03/06, 28/09, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 37992691, "annThp2": 25328461, "persiapanCair": false}, {"no": 149, "kec": "Pantar Barat Laut", "desa": "Beangonong", "pagu": 400376514, "cair": 400376514, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "10/04, 03/07, 12/10, 03/12", "desDates": ["0312"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 32655827, "annThp2": 21770551, "persiapanCair": false}, {"no": 150, "kec": "Pantar Barat Laut", "desa": "Kalondama Barat", "pagu": 410439199, "cair": 266862449, "sisa": 143576750, "bln": 8, "blnLbl": "Bln 8 (Agustus)", "thp1": true, "thp2": false, "selesai": false, "tgl": "06/05, 26/08", "desDates": [], "sisaSiltap": 102994648, "sisaOps": 40582102, "sisaPersiapan": 0, "cat": "", "annSiltap": 308983944, "annPersiapan": 0, "annThp1": 60873153, "annThp2": 40582102, "persiapanCair": false}, {"no": 151, "kec": "Pantar Barat Laut", "desa": "Kalondama Tengah", "pagu": 395985450, "cair": 395985450, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "11/06, 04/12", "desDates": ["0412"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 308983944, "annPersiapan": 0, "annThp1": 52200903, "annThp2": 34800602, "persiapanCair": false}, {"no": 152, "kec": "ABAD Selatan", "desa": "Tribur", "pagu": 451200631, "cair": 451200631, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "03/06, 23/09, 08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "Termasuk Ops. Desa Persiapan", "annSiltap": 413212320, "annPersiapan": 20000000, "annThp1": 10792987, "annThp2": 7195325, "persiapanCair": true}, {"no": 153, "kec": "ABAD Selatan", "desa": "Wakapsir", "pagu": 400160351, "cair": 400160351, "sisa": 0, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": true, "selesai": true, "tgl": "08/12", "desDates": ["0812"], "sisaSiltap": 0, "sisaOps": 0, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 38443377, "annThp2": 25628918, "persiapanCair": false}, {"no": 154, "kec": "ABAD Selatan", "desa": "Manatang", "pagu": 400670278, "cair": 374837389, "sisa": 25832889, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": false, "selesai": false, "tgl": "05/05, 01/10, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 25832889, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 38749333, "annThp2": 25832889, "persiapanCair": false}, {"no": 155, "kec": "ABAD Selatan", "desa": "Orgen", "pagu": 403600975, "cair": 382779849, "sisa": 20821126, "bln": 12, "blnLbl": "Bln 12 (Desember)", "thp1": true, "thp2": false, "selesai": false, "tgl": "26/05, 09/12", "desDates": ["0912"], "sisaSiltap": 0, "sisaOps": 20821126, "sisaPersiapan": 0, "cat": "", "annSiltap": 351548160, "annPersiapan": 0, "annThp1": 31231689, "annThp2": 20821126, "persiapanCair": false}, {"no": 156, "kec": "ABAD Selatan", "desa": "Wakapsir Timur", "pagu": 406131545, "cair": 266084797, "sisa": 140046748, "bln": 8, "blnLbl": "Bln 8 (Agustus)", "thp1": true, "thp2": false, "selesai": false, "tgl": "09/09", "desDates": [], "sisaSiltap": 112029352, "sisaOps": 28017396, "sisaPersiapan": 0, "cat": "", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 42026093, "annThp2": 28017396, "persiapanCair": false}, {"no": 157, "kec": "ABAD Selatan", "desa": "Kuifana", "pagu": 408997994, "cair": 210803783, "sisa": 198194211, "bln": 6, "blnLbl": "Bln 6 (Juni)", "thp1": true, "thp2": false, "selesai": false, "tgl": "28/07", "desDates": [], "sisaSiltap": 172975068, "sisaOps": 25219143, "sisaPersiapan": 0, "cat": "", "annSiltap": 345950136, "annPersiapan": 0, "annThp1": 37828715, "annThp2": 25219143, "persiapanCair": false}, {"no": 158, "kec": "ABAD Selatan", "desa": "Margeta", "pagu": 400365487, "cair": 0, "sisa": 400365487, "bln": 0, "blnLbl": "Belum Cair", "thp1": false, "thp2": false, "selesai": false, "tgl": "-", "desDates": [], "sisaSiltap": 336088056, "sisaOps": 64277431, "sisaPersiapan": 0, "cat": "Belum ada pencairan sama sekali (0%)", "annSiltap": 336088056, "annPersiapan": 0, "annThp1": 38566459, "annThp2": 25710973, "persiapanCair": false}];
+    const STORAGE_KEY = 'add_alor_2026_v1';
+    const BULAN_NAMA = {
+      0: 'Belum Cair', 1: 'Januari', 2: 'Februari', 3: 'Maret', 4: 'April',
+      5: 'Mei', 6: 'Juni', 7: 'Juli', 8: 'Agustus', 9: 'September',
+      10: 'Oktober', 11: 'November', 12: 'Desember'
+    };
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length === INITIAL_DATA.length) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_DATA));
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA));
+      } catch (e) {}
+    }
+
+    let DATA = loadData();
+    const fmtRp = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+    const fmtM = (n) => 'Rp ' + (n / 1e9).toFixed(2).replace('.', ',') + ' M';
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    // Charts instances
+    let chartStatus = null;
+    let chartBulan = null;
+    let chartKec = null;
+    let activeDesDate = 'all';
+
+    function getKecList() {
+      const kecMap = new Map();
+      DATA.forEach(d => {
+        if (!kecMap.has(d.kec)) kecMap.set(d.kec, { kec: d.kec, total: 0, selesai: 0, pagu: 0, cair: 0, sisa: 0 });
+        const k = kecMap.get(d.kec);
+        k.total += 1;
+        if (d.selesai) k.selesai += 1;
+        k.pagu += d.pagu;
+        k.cair += d.cair;
+        k.sisa += d.sisa;
+      });
+      return Array.from(kecMap.values());
+    }
+
+    function refreshAll() {
+      const totalPagu = DATA.reduce((s, d) => s + d.pagu, 0);
+      const totalCair = DATA.reduce((s, d) => s + d.cair, 0);
+      const totalSisa = DATA.reduce((s, d) => s + d.sisa, 0);
+      const jmlSelesai = DATA.filter(d => d.selesai).length;
+      const jmlBelum = DATA.length - jmlSelesai;
+      const jmlDes = DATA.filter(d => d.desDates.length > 0).length;
+
+      document.getElementById('kpi-pagu').textContent = fmtM(totalPagu);
+      document.getElementById('kpi-pagu-sub').textContent = fmtRp(totalPagu);
+      document.getElementById('kpi-cair').textContent = fmtM(totalCair);
+      document.getElementById('kpi-cair-sub').textContent = ((totalCair / totalPagu) * 100).toFixed(1).replace('.', ',') + '% • ' + fmtRp(totalCair);
+      document.getElementById('kpi-sisa').textContent = fmtM(totalSisa);
+      document.getElementById('kpi-sisa-sub').textContent = ((totalSisa / totalPagu) * 100).toFixed(1).replace('.', ',') + '% • ' + fmtRp(totalSisa);
+      document.getElementById('kpi-desa').textContent = `${jmlSelesai} / ${DATA.length} Selesai`;
+      document.getElementById('kpi-desa-sub').textContent = `${jmlBelum} Belum Selesai • ${jmlDes} Cair di Des`;
+
+      document.getElementById('tab-btn-semua').textContent = `Semua Desa (${DATA.length})`;
+      document.getElementById('tab-btn-belum').textContent = `Belum Selesai (${jmlBelum})`;
+      document.getElementById('tab-btn-desember').textContent = `Desember (${jmlDes})`;
+      document.getElementById('belum-heading').textContent = `${jmlBelum} Desa Belum Selesai Pencairan`;
+      document.getElementById('belum-total-sisa').textContent = fmtRp(totalSisa);
+      document.getElementById('des-total-badge').textContent = `${jmlDes} Desa`;
+
+      const kecList = getKecList();
+      const kecBody = document.getElementById('kec-table-body');
+      kecBody.innerHTML = '';
+      kecList.forEach(k => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 cursor-pointer';
+        tr.innerHTML = `
+          <td class="px-3 py-2 font-medium text-slate-800">${k.kec}</td>
+          <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${k.selesai === k.total ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}">${k.selesai}/${k.total}</span></td>
+          <td class="px-3 py-2 text-right font-medium text-emerald-700">${fmtRp(k.cair)}</td>
+          <td class="px-3 py-2 text-right font-medium ${k.sisa > 0 ? 'text-amber-700' : 'text-slate-400'}">${fmtRp(k.sisa)}</td>
+        `;
+        tr.addEventListener('click', () => {
+          document.getElementById('filter-kec-semua').value = k.kec;
+          document.getElementById('filter-status-semua').value = 'all';
+          switchTab('semua');
+          renderSemua();
+        });
+        kecBody.appendChild(tr);
+      });
+
+      // Update Charts
+      if (chartStatus) {
+        chartStatus.data.labels = [`Selesai (${jmlSelesai})`, `Belum Selesai (${jmlBelum})`];
+        chartStatus.data.datasets[0].data = [jmlSelesai, jmlBelum];
+        chartStatus.update();
+      }
+      const blnOrder = [12, 10, 9, 8, 7, 6, 5, 0];
+      const blnCounts = blnOrder.map(b => DATA.filter(d => d.bln === b).length);
+      if (chartBulan) {
+        chartBulan.data.datasets[0].data = blnCounts;
+        chartBulan.update();
+      }
+      if (chartKec) {
+        chartKec.data.datasets[0].data = kecList.map(k => +(k.cair / 1e9).toFixed(3));
+        chartKec.data.datasets[1].data = kecList.map(k => +(k.sisa / 1e9).toFixed(3));
+        chartKec.update();
+      }
+
+      renderDesChips();
+      renderSemua();
+      renderBelum();
+      renderDesember();
+    }
+
+    function initCharts() {
+      const kecList = getKecList();
+      const jmlSelesai = DATA.filter(d => d.selesai).length;
+      const jmlBelum = DATA.length - jmlSelesai;
+
+      chartStatus = new Chart(document.getElementById('chart-status'), {
+        type: 'doughnut',
+        data: {
+          labels: [`Selesai (${jmlSelesai})`, `Belum Selesai (${jmlBelum})`],
+          datasets: [{ data: [jmlSelesai, jmlBelum], backgroundColor: ['#10b981', '#f59e0b'], borderWidth: 0 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: '65%',
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 12 } } } }
+        }
+      });
+
+      const blnOrder = [12, 10, 9, 8, 7, 6, 5, 0];
+      const blnLabels = ['12 Bln (Des)', '10 Bln (Okt)', '9 Bln (Sep)', '8 Bln (Agt)', '7 Bln (Jul)', '6 Bln (Jun)', '5 Bln (Mei)', 'Belum Cair'];
+      chartBulan = new Chart(document.getElementById('chart-bulan'), {
+        type: 'bar',
+        data: {
+          labels: blnLabels,
+          datasets: [{
+            label: 'Jumlah Desa',
+            data: blnOrder.map(b => DATA.filter(d => d.bln === b).length),
+            backgroundColor: blnOrder.map(b => b === 12 ? '#10b981' : (b === 0 ? '#ef4444' : '#3b82f6')),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+
+      chartKec = new Chart(document.getElementById('chart-kecamatan'), {
+        type: 'bar',
+        data: {
+          labels: kecList.map(k => k.kec),
+          datasets: [
+            { label: 'Sudah Cair (Rp M)', data: kecList.map(k => +(k.cair / 1e9).toFixed(3)), backgroundColor: '#10b981', borderRadius: 4 },
+            { label: 'Belum Cair (Rp M)', data: kecList.map(k => +(k.sisa / 1e9).toFixed(3)), backgroundColor: '#f59e0b', borderRadius: 4 }
+          ]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          scales: {
+            x: { stacked: true, title: { display: true, text: 'Miliar Rupiah (Rp M)', font: { size: 11 } } },
+            y: { stacked: true, ticks: { font: { size: 11 } } }
+          },
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } }
+        }
+      });
+    }
+
+    function createDesaCard(d, mode = 'default') {
+      const pct = d.pagu > 0 ? Math.min(100, (d.cair / d.pagu) * 100) : 0;
+      const card = document.createElement('div');
+      card.className = 'bg-white rounded-xl p-3.5 shadow-sm border border-slate-200 hover:border-emerald-400 transition cursor-pointer';
+
+      const statusBadge = d.selesai
+        ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">Selesai</span>'
+        : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">Belum Selesai</span>';
+
+      const desBadge = d.desDates.length > 0
+        ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700">${d.desDates.map(x => x.slice(0,2) + ' Des').join(', ')}</span>`
+        : '';
+
+      let extraInfo = '';
+      if (mode === 'belum') {
+        const parts = [];
+        if (d.sisaSiltap > 0) parts.push(`Siltap/BPJS: ${fmtRp(d.sisaSiltap)}`);
+        if (d.sisaOps > 0) parts.push(`Ops. Pemberdayaan: ${fmtRp(d.sisaOps)}`);
+        if (d.sisaPersiapan > 0) parts.push(`Ops. Persiapan: ${fmtRp(d.sisaPersiapan)}`);
+        extraInfo = `<div class="mt-2 pt-2 border-t border-slate-100 text-[11px] text-amber-800 font-medium">${parts.join(' • ')}</div>`;
+      } else if (d.cat) {
+        extraInfo = `<div class="mt-2 pt-1.5 border-t border-slate-100 text-[11px] text-slate-500 truncate">${d.cat}</div>`;
+      }
+
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-slate-900 truncate">${d.no}. ${d.desa}</div>
+            <div class="text-xs text-slate-500">${d.kec} • ${d.blnLbl}</div>
+          </div>
+          <div class="flex flex-wrap justify-end gap-1 shrink-0">${desBadge}${statusBadge}</div>
+        </div>
+        <div class="mt-2.5">
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="text-slate-600">Cair: <strong class="text-emerald-700">${fmtRp(d.cair)}</strong></span>
+            <span class="font-bold text-slate-700">${pct.toFixed(1)}%</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full ${d.selesai ? 'bg-emerald-500' : 'bg-amber-500'}" style="width: ${pct.toFixed(1)}%"></div>
+          </div>
+          <div class="flex justify-between text-[11px] mt-1 text-slate-500">
+            <span>Pagu: ${fmtRp(d.pagu)}</span>
+            <span class="${d.sisa > 0 ? 'text-amber-700 font-semibold' : ''}">Sisa: ${fmtRp(d.sisa)}</span>
+          </div>
+        </div>
+        ${extraInfo}
+      `;
+      card.addEventListener('click', () => openModal(d));
+      return card;
+    }
+
+    function renderSemua() {
+      const q = document.getElementById('search-semua').value.trim().toLowerCase();
+      const kec = document.getElementById('filter-kec-semua').value;
+      const st = document.getElementById('filter-status-semua').value;
+      const filtered = DATA.filter(d => {
+        if (q && !d.desa.toLowerCase().includes(q) && !d.kec.toLowerCase().includes(q)) return false;
+        if (kec && d.kec !== kec) return false;
+        if (st === 'selesai' && !d.selesai) return false;
+        if (st === 'belum' && d.selesai) return false;
+        if (st === 'des' && d.desDates.length === 0) return false;
+        return true;
+      });
+      document.getElementById('count-semua').textContent = `Menampilkan ${filtered.length} dari ${DATA.length} desa`;
+      const container = document.getElementById('list-semua');
+      container.innerHTML = '';
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-slate-500 bg-white rounded-xl border border-slate-200">Tidak ada desa yang sesuai filter.</div>';
+        return;
+      }
+      filtered.forEach(d => container.appendChild(createDesaCard(d)));
+    }
+
+    function renderBelum() {
+      const kec = document.getElementById('filter-kec-belum').value;
+      const filtered = DATA.filter(d => !d.selesai && (!kec || d.kec === kec));
+      const container = document.getElementById('list-belum');
+      container.innerHTML = '';
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-emerald-700 bg-emerald-50 rounded-xl border border-emerald-200 font-medium">Semua desa pada filter ini sudah selesai 100%.</div>';
+        return;
+      }
+      filtered.forEach(d => container.appendChild(createDesaCard(d, 'belum')));
+    }
+
+    function renderDesChips() {
+      const container = document.getElementById('des-date-chips');
+      const desList = DATA.filter(d => d.desDates.length > 0);
+      const dateCounts = new Map();
+      desList.forEach(d => d.desDates.forEach(dt => dateCounts.set(dt, (dateCounts.get(dt) || 0) + 1)));
+      const sortedDates = Array.from(dateCounts.keys()).sort((a, b) => b.localeCompare(a));
+
+      container.innerHTML = '';
+      const makeChip = (val, label) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = activeDesDate === val
+          ? 'des-chip px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white'
+          : 'des-chip px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200';
+        btn.textContent = label;
+        btn.addEventListener('click', () => {
+          activeDesDate = val;
+          renderDesChips();
+          renderDesember();
+        });
+        return btn;
+      };
+      container.appendChild(makeChip('all', `Semua (${desList.length})`));
+      sortedDates.forEach(dt => {
+        container.appendChild(makeChip(dt, `${dt.slice(0,2)} Des (${dateCounts.get(dt)})`));
+      });
+    }
+
+    function renderDesember() {
+      const filtered = DATA.filter(d => {
+        if (d.desDates.length === 0) return false;
+        if (activeDesDate === 'all') return true;
+        return d.desDates.includes(activeDesDate);
+      });
+      const container = document.getElementById('list-desember');
+      container.innerHTML = '';
+      filtered.forEach(d => container.appendChild(createDesaCard(d)));
+    }
+
+    function openModal(d) {
+      document.getElementById('modal-desa').textContent = `${d.no}. Desa ${d.desa}`;
+      document.getElementById('modal-kec').textContent = `Kecamatan ${d.kec}`;
+      const pct = d.pagu > 0 ? ((d.cair / d.pagu) * 100).toFixed(2) : '0.00';
+      document.getElementById('modal-body').innerHTML = `
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs text-slate-500">Pagu ADD Tahunan</div>
+            <div class="text-sm font-bold text-slate-900 mt-0.5">${fmtRp(d.pagu)}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="text-xs text-emerald-700">Sudah Cair (${pct}%)</div>
+            <div class="text-sm font-bold text-emerald-800 mt-0.5">${fmtRp(d.cair)}</div>
+          </div>
+          <div class="p-3 rounded-xl ${d.sisa > 0 ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-200'} border">
+            <div class="text-xs ${d.sisa > 0 ? 'text-amber-700' : 'text-slate-500'}">Sisa Belum Cair</div>
+            <div class="text-sm font-bold ${d.sisa > 0 ? 'text-amber-800' : 'text-slate-600'} mt-0.5">${fmtRp(d.sisa)}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+            <div class="text-xs text-blue-700">Capaian Siltap</div>
+            <div class="text-sm font-bold text-blue-900 mt-0.5">${d.blnLbl}</div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl border border-slate-200 space-y-1.5 text-xs">
+          <div class="font-bold text-slate-800">Status Komponen &amp; Riwayat</div>
+          <div class="flex justify-between"><span class="text-slate-500">Ops. Pemberdayaan Tahap I (60%):</span><span class="font-semibold ${d.thp1 ? 'text-emerald-700' : 'text-amber-700'}">${d.thp1 ? 'Sudah Cair' : 'Belum Cair'}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Ops. Pemberdayaan Tahap II (40%):</span><span class="font-semibold ${d.thp2 ? 'text-emerald-700' : 'text-amber-700'}">${d.thp2 ? 'Sudah Cair' : 'Belum Cair'}</span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">Riwayat Tanggal Cair:</span><span class="font-medium text-slate-800 text-right">${d.tgl}</span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0">Pencairan Desember:</span><span class="font-semibold text-blue-700 text-right">${d.desDates.length ? d.desDates.map(x => x.slice(0,2) + ' Des 2026').join(', ') : 'Tidak ada'}</span></div>
+        </div>
+
+        ${d.sisa > 0 ? `
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-1">
+          <div class="font-bold text-amber-900">Rincian Sisa Belum Cair:</div>
+          ${d.sisaSiltap > 0 ? `<div class="flex justify-between"><span>Siltap &amp; BPJS:</span><strong>${fmtRp(d.sisaSiltap)}</strong></div>` : ''}
+          ${d.sisaOps > 0 ? `<div class="flex justify-between"><span>Ops. Pemberdayaan:</span><strong>${fmtRp(d.sisaOps)}</strong></div>` : ''}
+          ${d.sisaPersiapan > 0 ? `<div class="flex justify-between"><span>Ops. Desa Persiapan:</span><strong>${fmtRp(d.sisaPersiapan)}</strong></div>` : ''}
+        </div>` : ''}
+
+        ${d.cat ? `<div class="p-3 rounded-xl bg-slate-100 text-xs text-slate-700"><strong>Catatan:</strong> ${d.cat}</div>` : ''}
+
+        <button type="button" id="modal-edit-btn" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+          Edit / Update Pencairan Desa Ini
+        </button>
+      `;
+      document.getElementById('modal-edit-btn').addEventListener('click', () => {
+        document.getElementById('detail-modal').classList.add('hidden');
+        openInputModal(d.no);
+      });
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    // Input / Edit Modal logic
+    function calcEstimate(d, bln, thp1, thp2, persiapanCair) {
+      const siltapCair = Math.round((bln / 12) * d.annSiltap);
+      const ops1 = thp1 ? d.annThp1 : 0;
+      const ops2 = thp2 ? d.annThp2 : 0;
+      const pers = persiapanCair ? d.annPersiapan : 0;
+      const cair = Math.min(d.pagu, siltapCair + ops1 + ops2 + pers);
+      const sisa = Math.max(0, d.pagu - cair);
+      return {
+        cair, sisa,
+        sisaSiltap: Math.max(0, d.annSiltap - siltapCair),
+        sisaOps: (thp1 ? 0 : d.annThp1) + (thp2 ? 0 : d.annThp2),
+        sisaPersiapan: persiapanCair ? 0 : d.annPersiapan
+      };
+    }
+
+    function populateEditForm(no) {
+      const d = DATA.find(x => x.no === Number(no)) || DATA[0];
+      document.getElementById('edit-desa-select').value = String(d.no);
+      document.getElementById('edit-bln').value = String(d.bln);
+      document.getElementById('edit-thp1').checked = d.thp1;
+      document.getElementById('edit-thp2').checked = d.thp2;
+      document.getElementById('edit-tgl').value = '';
+      document.getElementById('edit-cat').value = d.cat || '';
+      const wrapPers = document.getElementById('wrap-edit-persiapan');
+      if (d.annPersiapan > 0) {
+        wrapPers.classList.remove('hidden');
+        document.getElementById('edit-persiapan').checked = d.persiapanCair;
+        document.getElementById('lbl-edit-persiapan').textContent = `Ops. Desa Persiapan (${fmtRp(d.annPersiapan)}) Sudah Cair`;
+      } else {
+        wrapPers.classList.add('hidden');
+        document.getElementById('edit-persiapan').checked = false;
+      }
+      updateEditPreview();
+    }
+
+    function updateEditPreview() {
+      const no = Number(document.getElementById('edit-desa-select').value);
+      const d = DATA.find(x => x.no === no);
+      if (!d) return;
+      const bln = Number(document.getElementById('edit-bln').value);
+      const thp1 = document.getElementById('edit-thp1').checked;
+      const thp2 = document.getElementById('edit-thp2').checked;
+      const pers = document.getElementById('edit-persiapan').checked;
+      const est = calcEstimate(d, bln, thp1, thp2, pers);
+      document.getElementById('prev-cair').textContent = fmtRp(est.cair);
+      document.getElementById('prev-sisa').textContent = fmtRp(est.sisa);
+    }
+
+    function openInputModal(desaNo = null) {
+      populateEditForm(desaNo || DATA[0].no);
+      document.getElementById('input-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('input-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const no = Number(document.getElementById('edit-desa-select').value);
+      const d = DATA.find(x => x.no === no);
+      if (!d) return;
+
+      const bln = Number(document.getElementById('edit-bln').value);
+      const thp1 = document.getElementById('edit-thp1').checked;
+      const thp2 = document.getElementById('edit-thp2').checked;
+      const pers = d.annPersiapan > 0 ? document.getElementById('edit-persiapan').checked : false;
+      const est = calcEstimate(d, bln, thp1, thp2, pers);
+
+      d.bln = bln;
+      d.blnLbl = bln > 0 ? `Bln ${bln} (${BULAN_NAMA[bln]})` : 'Belum Cair';
+      d.thp1 = thp1;
+      d.thp2 = thp2;
+      d.persiapanCair = pers;
+      d.cair = est.cair;
+      d.sisa = est.sisa < 5 ? 0 : est.sisa;
+      d.selesai = d.sisa === 0;
+      d.sisaSiltap = est.sisaSiltap;
+      d.sisaOps = est.sisaOps;
+      d.sisaPersiapan = est.sisaPersiapan;
+      d.cat = document.getElementById('edit-cat').value.trim();
+
+      const tglInput = document.getElementById('edit-tgl').value.trim().replace(/[^0-9]/g, '');
+      if (tglInput.length === 4) {
+        const fmtTgl = `${tglInput.slice(0,2)}/${tglInput.slice(2,4)}`;
+        d.tgl = d.tgl && d.tgl !== '-' ? `${d.tgl}, ${fmtTgl}` : fmtTgl;
+        if (tglInput.endsWith('12') && !d.desDates.includes(tglInput)) {
+          d.desDates.push(tglInput);
+        }
+      }
+
+      saveData();
+      refreshAll();
+      document.getElementById('input-modal').classList.add('hidden');
+      showToast(`Data Desa ${d.desa} berhasil diperbarui secara real-time.`);
+    });
+
+    // Export CSV & JSON
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const headers = ['No','Kecamatan','Desa','Pagu ADD','Sudah Cair','Belum Cair','% Cair','Capaian Bulan','Ops Thp I','Ops Thp II','Status','Tanggal Cair','Desember','Catatan'];
+      const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const rows = DATA.map(d => [
+        d.no, d.kec, d.desa, d.pagu, d.cair, d.sisa,
+        d.pagu > 0 ? ((d.cair / d.pagu) * 100).toFixed(1) + '%' : '0%',
+        d.blnLbl, d.thp1 ? 'Cair' : 'Belum', d.thp2 ? 'Cair' : 'Belum',
+        d.selesai ? 'Selesai' : 'Belum Selesai', d.tgl,
+        d.desDates.length ? d.desDates.map(x => x.slice(0,2) + ' Des').join(', ') : '-',
+        d.cat
+      ].map(esc).join(','));
+      const csv = '\uFEFF' + [headers.map(esc).join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Rekap_ADD_Alor_2026_Update.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('File CSV berhasil diunduh.');
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(DATA, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Backup_Data_ADD_2026.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON berhasil diunduh.');
+    });
+
+    document.getElementById('input-import-json').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!Array.isArray(parsed) || parsed.length !== INITIAL_DATA.length || !parsed[0].desa) {
+            showToast('Format file JSON tidak valid.');
+            return;
+          }
+          DATA = parsed;
+          saveData();
+          refreshAll();
+          document.getElementById('export-modal').classList.add('hidden');
+          showToast('Data berhasil di-restore dari backup JSON.');
+        } catch (err) {
+          showToast('Gagal membaca file JSON.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    let resetArmed = false;
+    document.getElementById('btn-reset-data').addEventListener('click', () => {
+      const btn = document.getElementById('btn-reset-data');
+      if (!resetArmed) {
+        resetArmed = true;
+        btn.textContent = 'Klik sekali lagi untuk konfirmasi Reset';
+        setTimeout(() => { resetArmed = false; btn.textContent = 'Reset ke Data Awal (09 Des 2026)'; }, 4000);
+        return;
+      }
+      resetArmed = false;
+      btn.textContent = 'Reset ke Data Awal (09 Des 2026)';
+      DATA = JSON.parse(JSON.stringify(INITIAL_DATA));
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      refreshAll();
+      document.getElementById('export-modal').classList.add('hidden');
+      showToast('Data dikembalikan ke posisi awal 09 Des 2026.');
+    });
+
+    // Tab switching
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        if (b.dataset.tab === tabName) {
+          b.className = 'tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-emerald-500 text-white';
+        } else {
+          b.className = 'tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-300 hover:text-white hover:bg-slate-700/60';
+        }
+      });
+    }
+
+    // Init dropdowns
+    const kecListInit = getKecList();
+    ['filter-kec-semua', 'filter-kec-belum'].forEach(id => {
+      const sel = document.getElementById(id);
+      kecListInit.forEach(k => {
+        const opt = document.createElement('option');
+        opt.value = k.kec;
+        opt.textContent = `${k.kec} (${k.total})`;
+        sel.appendChild(opt);
+      });
+    });
+    const desaSel = document.getElementById('edit-desa-select');
+    DATA.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = String(d.no);
+      opt.textContent = `${d.no}. ${d.desa} (${d.kec})`;
+      desaSel.appendChild(opt);
+    });
+
+    // Event listeners
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.getElementById('search-semua').addEventListener('input', renderSemua);
+    document.getElementById('filter-kec-semua').addEventListener('change', renderSemua);
+    document.getElementById('filter-status-semua').addEventListener('change', renderSemua);
+    document.getElementById('filter-kec-belum').addEventListener('change', renderBelum);
+
+    document.getElementById('btn-open-input').addEventListener('click', () => openInputModal());
+    document.getElementById('input-close').addEventListener('click', () => document.getElementById('input-modal').classList.add('hidden'));
+    document.getElementById('edit-desa-select').addEventListener('change', (e) => populateEditForm(e.target.value));
+    ['edit-bln', 'edit-thp1', 'edit-thp2', 'edit-persiapan'].forEach(id => {
+      document.getElementById(id).addEventListener('change', updateEditPreview);
+    });
+
+    document.getElementById('btn-open-export').addEventListener('click', () => document.getElementById('export-modal').classList.remove('hidden'));
+    document.getElementById('export-close').addEventListener('click', () => document.getElementById('export-modal').classList.add('hidden'));
+    document.getElementById('modal-close').addEventListener('click', () => document.getElementById('detail-modal').classList.add('hidden'));
+    document.getElementById('btn-audit-info').addEventListener('click', () => document.getElementById('audit-modal').classList.remove('hidden'));
+    document.getElementById('audit-close').addEventListener('click', () => document.getElementById('audit-modal').classList.add('hidden'));
+
+    ['detail-modal', 'input-modal', 'export-modal', 'audit-modal'].forEach(mId => {
+      document.getElementById(mId).addEventListener('click', (e) => {
+        if (e.target.id === mId) document.getElementById(mId).classList.add('hidden');
+      });
+    });
+
+    initCharts();
+    refreshAll();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
