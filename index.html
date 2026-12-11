@@ -8,6 +8,8 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -145,9 +147,21 @@
       </div>
 
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-          <h2 class="text-sm font-bold text-slate-800">Ringkasan per Kecamatan</h2>
-          <span class="text-xs text-slate-500">Tap baris untuk lihat desa</span>
+        <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-800">Ringkasan per Kecamatan</h2>
+            <span class="text-xs text-slate-500">Tap baris untuk lihat desa</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-pdf-kec-quick" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-xs font-semibold transition">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+              <span>PDF Kec</span>
+            </button>
+            <button id="btn-pdf-all-quick" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+              <span>PDF Semua</span>
+            </button>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs sm:text-sm text-left">
@@ -183,7 +197,13 @@
             <option value="des">Cair di Desember</option>
           </select>
         </div>
-        <div id="count-semua" class="text-xs text-slate-500 font-medium">Menampilkan 158 desa</div>
+        <div class="flex items-center justify-between gap-2 pt-0.5">
+          <div id="count-semua" class="text-xs text-slate-500 font-medium">Menampilkan 158 desa</div>
+          <button id="btn-pdf-semua" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition shrink-0">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+            <span>Cetak PDF Filter</span>
+          </button>
+        </div>
       </div>
       <div id="list-semua" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
     </section>
@@ -195,9 +215,15 @@
           <h2 id="belum-heading" class="text-sm font-bold text-amber-900">Desa Belum Selesai Pencairan</h2>
           <p class="text-xs text-amber-800 mt-0.5">Total sisa anggaran belum cair: <strong id="belum-total-sisa">-</strong></p>
         </div>
-        <select id="filter-kec-belum" class="px-2.5 py-1.5 text-xs sm:text-sm bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
-          <option value="">Semua Kecamatan</option>
-        </select>
+        <div class="flex items-center gap-2">
+          <select id="filter-kec-belum" class="flex-1 sm:flex-initial px-2.5 py-1.5 text-xs sm:text-sm bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="">Semua Kecamatan</option>
+          </select>
+          <button id="btn-pdf-belum" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition shrink-0">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+            <span>Cetak PDF</span>
+          </button>
+        </div>
       </div>
       <div id="list-belum" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
     </section>
@@ -243,8 +269,14 @@
         <div class="flex flex-wrap gap-1.5" id="des-date-chips"></div>
 
         <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span>Hasil Filter: <strong id="range-desa-count" class="text-blue-900">0 Desa</strong></span>
-          <span>Total Cair (Mode Aktif): <strong id="range-cair-sum" class="text-blue-900">Rp 0</strong></span>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>Hasil Filter: <strong id="range-desa-count" class="text-blue-900">0 Desa</strong></span>
+            <span>Total Cair (Mode Aktif): <strong id="range-cair-sum" class="text-blue-900">Rp 0</strong></span>
+          </div>
+          <button id="btn-pdf-desember" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition shrink-0">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+            <span>Cetak PDF Filter</span>
+          </button>
         </div>
       </div>
       <div id="list-desember" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
@@ -350,6 +382,14 @@
             <div class="text-amber-700">Estimasi Sisa (Murni)</div>
             <div id="prev-sisa" class="font-bold text-amber-900 text-sm">-</div>
           </div>
+          <div class="pt-1.5 border-t border-emerald-200/80">
+            <div class="text-blue-700">Tambahan ADD</div>
+            <div id="prev-tambahan" class="font-bold text-blue-900 text-xs sm:text-sm">-</div>
+          </div>
+          <div class="pt-1.5 border-t border-emerald-200/80">
+            <div class="text-slate-700">Total Gabungan Cair</div>
+            <div id="prev-gabungan" class="font-bold text-slate-900 text-xs sm:text-sm">-</div>
+          </div>
         </div>
 
         <div class="flex gap-2 pt-1">
@@ -384,7 +424,21 @@
           <span class="text-xs text-emerald-700">Pilih file</span>
         </label>
 
-        <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500 pt-2">Export &amp; Backup</div>
+        <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500 pt-2">Export PDF (Siap Cetak / Buka di HP)</div>
+        <button id="btn-pdf-all" type="button" class="w-full flex items-center justify-between p-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-900 font-semibold transition">
+          <span class="flex items-center gap-2"><i data-lucide="printer" class="w-4 h-4 text-rose-600"></i> Export PDF Keseluruhan (158 Desa)</span>
+          <i data-lucide="download" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-pdf-filtered" type="button" class="w-full flex items-center justify-between p-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-semibold transition">
+          <span class="flex items-center gap-2"><i data-lucide="filter" class="w-4 h-4 text-amber-600"></i> <span id="lbl-pdf-filtered">Export PDF Sesuai Filter Aktif</span></span>
+          <i data-lucide="download" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-pdf-kec" type="button" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 font-semibold transition">
+          <span class="flex items-center gap-2"><i data-lucide="table" class="w-4 h-4 text-slate-600"></i> Export PDF Rekap 18 Kecamatan</span>
+          <i data-lucide="download" class="w-4 h-4"></i>
+        </button>
+
+        <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500 pt-2">Export Excel / Backup JSON</div>
         <button id="btn-export-csv" type="button" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 font-semibold transition">
           <span class="flex items-center gap-2"><i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i> Export Laporan CSV (Buka di Excel)</span>
           <i data-lucide="download" class="w-4 h-4"></i>
@@ -473,6 +527,17 @@
 
     let DATA = loadData();
     let activeMode = 'murni'; // 'murni' | 'tambahan' | 'gabungan'
+    let activeTab = 'ringkasan';
+
+    function setMode(mode, shouldRefresh = true) {
+      activeMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.className = b.dataset.mode === activeMode
+          ? 'mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-900 text-white'
+          : 'mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+      if (shouldRefresh) refreshAll();
+    }
     const fmtRp = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
     const fmtM = (n) => 'Rp ' + (n / 1e9).toFixed(2).replace('.', ',') + ' M';
 
@@ -706,11 +771,11 @@
       return card;
     }
 
-    function renderSemua() {
+    function getSemuaFiltered() {
       const q = document.getElementById('search-semua').value.trim().toLowerCase();
       const kec = document.getElementById('filter-kec-semua').value;
       const st = document.getElementById('filter-status-semua').value;
-      const filtered = DATA.filter(d => {
+      const list = DATA.filter(d => {
         const m = getMetrics(d);
         if (q && !d.desa.toLowerCase().includes(q) && !d.kec.toLowerCase().includes(q)) return false;
         if (kec && d.kec !== kec) return false;
@@ -719,6 +784,55 @@
         if (st === 'des' && !d.stages.some(s => s.tgl && s.tgl.startsWith('2026-12'))) return false;
         return true;
       });
+      const parts = [];
+      if (kec) parts.push(`Kec. ${kec}`);
+      if (st === 'selesai') parts.push('Status: Selesai');
+      else if (st === 'belum') parts.push('Status: Belum Selesai');
+      else if (st === 'des') parts.push('Cair di Desember');
+      if (q) parts.push(`Cari: "${q}"`);
+      return { list, desc: parts.length ? parts.join(' | ') : 'Semua Desa (158 Desa)' };
+    }
+
+    function getBelumFiltered() {
+      const kec = document.getElementById('filter-kec-belum').value;
+      const list = DATA.filter(d => {
+        const m = getMetrics(d);
+        return !m.selesai && (!kec || d.kec === kec);
+      });
+      return { list, desc: kec ? `Desa Belum Selesai - Kec. ${kec}` : 'Semua Desa Belum Selesai' };
+    }
+
+    function getDateFiltered() {
+      const dari = document.getElementById('filter-tgl-dari').value;
+      const sampai = document.getElementById('filter-tgl-sampai').value;
+      const bln = document.getElementById('filter-bln-pencairan').value;
+      const list = DATA.filter(d => {
+        if (bln) return d.stages.some(s => s.tgl && s.tgl.slice(5, 7) === bln);
+        if (dari || sampai) {
+          return d.stages.some(s => {
+            if (!s.tgl) return false;
+            if (dari && s.tgl < dari) return false;
+            if (sampai && s.tgl > sampai) return false;
+            return true;
+          });
+        }
+        return true;
+      });
+      let desc = 'Semua Tanggal';
+      if (bln) desc = `Bulan Pencairan: ${BULAN_NAMA[Number(bln)] || bln} 2026`;
+      else if (dari || sampai) desc = `Rentang Tanggal: ${dari || '...'} s/d ${sampai || '...'}`;
+      return { list, desc };
+    }
+
+    function getActiveFilterContext() {
+      if (activeTab === 'semua') return getSemuaFiltered();
+      if (activeTab === 'belum') return getBelumFiltered();
+      if (activeTab === 'desember') return getDateFiltered();
+      return { list: DATA, desc: 'Keseluruhan (158 Desa)' };
+    }
+
+    function renderSemua() {
+      const { list: filtered } = getSemuaFiltered();
       document.getElementById('count-semua').textContent = `Menampilkan ${filtered.length} dari ${DATA.length} desa`;
       const container = document.getElementById('list-semua');
       container.innerHTML = '';
@@ -730,11 +844,7 @@
     }
 
     function renderBelum() {
-      const kec = document.getElementById('filter-kec-belum').value;
-      const filtered = DATA.filter(d => {
-        const m = getMetrics(d);
-        return !m.selesai && (!kec || d.kec === kec);
-      });
+      const { list: filtered } = getBelumFiltered();
       const container = document.getElementById('list-belum');
       container.innerHTML = '';
       if (filtered.length === 0) {
@@ -775,24 +885,7 @@
     }
 
     function renderDateFilter() {
-      const dari = document.getElementById('filter-tgl-dari').value;
-      const sampai = document.getElementById('filter-tgl-sampai').value;
-      const bln = document.getElementById('filter-bln-pencairan').value;
-
-      const filtered = DATA.filter(d => {
-        if (bln) {
-          return d.stages.some(s => s.tgl && s.tgl.slice(5, 7) === bln);
-        }
-        if (dari || sampai) {
-          return d.stages.some(s => {
-            if (!s.tgl) return false;
-            if (dari && s.tgl < dari) return false;
-            if (sampai && s.tgl > sampai) return false;
-            return true;
-          });
-        }
-        return true;
-      });
+      const { list: filtered } = getDateFiltered();
 
       const sumCair = filtered.reduce((acc, d) => acc + getMetrics(d).cair, 0);
       document.getElementById('range-desa-count').textContent = `${filtered.length} Desa`;
@@ -915,10 +1008,16 @@
       const bln = Number(document.getElementById('edit-bln').value);
       const thp1 = document.getElementById('edit-thp1').checked;
       const thp2 = document.getElementById('edit-thp2').checked;
-      const pers = document.getElementById('edit-persiapan').checked;
+      const pers = d.annPersiapan > 0 ? document.getElementById('edit-persiapan').checked : false;
       const est = calcEstimate(d, bln, thp1, thp2, pers);
+      const tambCair = (d.tambahanPagu > 0 && document.getElementById('edit-tambahan').checked) ? d.tambahanPagu : 0;
+      const gabCair = est.cair + tambCair;
       document.getElementById('prev-cair').textContent = fmtRp(est.cair);
       document.getElementById('prev-sisa').textContent = fmtRp(est.sisa);
+      document.getElementById('prev-tambahan').textContent = d.tambahanPagu > 0
+        ? (tambCair > 0 ? fmtRp(tambCair) + ' (Cair)' : 'Belum Cair (' + fmtRp(d.tambahanPagu) + ')')
+        : 'Tidak Ada Pagu';
+      document.getElementById('prev-gabungan').textContent = fmtRp(gabCair);
     }
 
     function openInputModal(desaNo = null) {
@@ -951,8 +1050,12 @@
       d.sisaPersiapan = est.sisaPersiapan;
       d.cat = document.getElementById('edit-cat').value.trim();
 
+      let tambChanged = false;
       if (d.tambahanPagu > 0) {
-        d.tambahanStatus = document.getElementById('edit-tambahan').checked;
+        const oldTamb = d.tambahanStatus;
+        const newTamb = document.getElementById('edit-tambahan').checked;
+        tambChanged = (newTamb !== oldTamb);
+        d.tambahanStatus = newTamb;
         d.tambahanCair = d.tambahanStatus ? d.tambahanPagu : 0;
       }
 
@@ -963,9 +1066,16 @@
       }
 
       saveData();
+      let switchedMode = false;
+      if (tambChanged && activeMode === 'murni') {
+        setMode('gabungan', false);
+        switchedMode = true;
+      }
       refreshAll();
       document.getElementById('input-modal').classList.add('hidden');
-      showToast(`Data Desa ${d.desa} berhasil diperbarui secara real-time.`);
+      showToast(switchedMode
+        ? `Desa ${d.desa} diperbarui. Mode otomatis beralih ke Gabungan agar total Tambahan ADD terlihat.`
+        : `Data Desa ${d.desa} berhasil diperbarui secara real-time.`);
     });
 
     // Download Template Excel (.xlsx)
@@ -1128,7 +1238,160 @@
       showToast('Data dikembalikan ke posisi awal 10 Des 2026.');
     });
 
+    function generatePDF(scope, overrideCtx = null) {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('Library PDF belum termuat. Periksa koneksi internet.');
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const modeLabel = activeMode === 'murni' ? 'ADD Murni' : (activeMode === 'tambahan' ? 'Tambahan ADD' : 'Gabungan (Murni + Tambahan)');
+      const nowStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+
+      if (scope === 'kecamatan') {
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const kecList = getKecList();
+        const totPagu = kecList.reduce((a, k) => a + k.pagu, 0);
+        const totCair = kecList.reduce((a, k) => a + k.cair, 0);
+        const totSisa = kecList.reduce((a, k) => a + k.sisa, 0);
+        const totSelesai = kecList.reduce((a, k) => a + k.selesai, 0);
+        const totDesa = kecList.reduce((a, k) => a + k.total, 0);
+        const totPct = totPagu > 0 ? ((totCair / totPagu) * 100).toFixed(2).replace('.', ',') : '0,00';
+
+        doc.setFontSize(13);
+        doc.setFont('helvetica', 'bold');
+        doc.text('REKAPITULASI REALISASI ADD PER KECAMATAN TA 2026', 14, 15);
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'normal');
+        doc.text(`Kabupaten Alor • Mode: ${modeLabel} • Dicetak: ${nowStr}`, 14, 21);
+        doc.text(`Total: ${totSelesai}/${totDesa} Desa Selesai • Pagu: ${fmtRp(totPagu)} • Cair: ${fmtRp(totCair)} (${totPct}%) • Sisa: ${fmtRp(totSisa)}`, 14, 26);
+
+        const body = kecList.map((k, idx) => {
+          const pct = k.pagu > 0 ? ((k.cair / k.pagu) * 100).toFixed(1).replace('.', ',') + '%' : '0,0%';
+          return [idx + 1, k.kec, k.total, `${k.selesai}/${k.total}`, fmtRp(k.pagu), fmtRp(k.cair), fmtRp(k.sisa), pct];
+        });
+        body.push(['', 'TOTAL KABUPATEN ALOR', totDesa, `${totSelesai}/${totDesa}`, fmtRp(totPagu), fmtRp(totCair), fmtRp(totSisa), `${totPct}%`]);
+
+        doc.autoTable({
+          startY: 30,
+          head: [['No', 'Kecamatan', 'Desa', 'Selesai', 'Total Pagu', 'Sudah Cair', 'Belum Cair', '%']],
+          body,
+          theme: 'grid',
+          styles: { fontSize: 8, cellPadding: 2 },
+          headStyles: { fillColor: [15, 23, 42], textColor: 255, fontStyle: 'bold' },
+          columnStyles: {
+            0: { halign: 'center', cellWidth: 9 },
+            2: { halign: 'center', cellWidth: 12 },
+            3: { halign: 'center', cellWidth: 16 },
+            4: { halign: 'right' },
+            5: { halign: 'right' },
+            6: { halign: 'right' },
+            7: { halign: 'right', cellWidth: 14 }
+          },
+          didParseCell: (data) => {
+            if (data.row.index === body.length - 1) {
+              data.cell.styles.fontStyle = 'bold';
+              data.cell.styles.fillColor = [226, 232, 240];
+            }
+          },
+          didDrawPage: (data) => {
+            const pgCount = doc.internal.getNumberOfPages();
+            doc.setFontSize(7.5);
+            doc.setTextColor(100);
+            doc.text(`Dashboard ADD Kab. Alor 2026 • Hal ${data.pageNumber} dari ${pgCount}`, 14, doc.internal.pageSize.getHeight() - 7);
+          }
+        });
+        doc.save(`Rekap_Kecamatan_ADD_Alor_2026_${activeMode}.pdf`);
+        showToast('PDF Rekap 18 Kecamatan berhasil dibuat.');
+        return;
+      }
+
+      const ctx = scope === 'filtered'
+        ? (overrideCtx || getActiveFilterContext())
+        : { list: DATA, desc: `Keseluruhan (${DATA.length} Desa)` };
+
+      if (!ctx.list || ctx.list.length === 0) {
+        showToast('Tidak ada data pada filter aktif untuk dicetak ke PDF.');
+        return;
+      }
+
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      let totPagu = 0, totCair = 0, totSisa = 0, totSelesai = 0;
+      const body = ctx.list.map(d => {
+        const m = getMetrics(d);
+        totPagu += m.pagu;
+        totCair += m.cair;
+        totSisa += m.sisa;
+        if (m.selesai) totSelesai += 1;
+        const pct = m.pagu > 0 ? ((m.cair / m.pagu) * 100).toFixed(1).replace('.', ',') + '%' : (m.selesai ? '100,0%' : '0,0%');
+        const tahap = d.stages.length
+          ? d.stages.map(s => `${s.p}:${s.tgl ? fmtStageDate(s.tgl) : '-'}`).join(', ')
+          : '-';
+        return [
+          d.no,
+          d.kec,
+          d.desa,
+          d.blnLbl,
+          fmtRp(m.pagu),
+          fmtRp(m.cair),
+          fmtRp(m.sisa),
+          pct,
+          m.selesai ? 'Selesai' : 'Belum',
+          tahap
+        ];
+      });
+      const totPct = totPagu > 0 ? ((totCair / totPagu) * 100).toFixed(2).replace('.', ',') + '%' : '0,00%';
+      body.push(['', 'TOTAL', `${ctx.list.length} Desa`, `${totSelesai} Selesai`, fmtRp(totPagu), fmtRp(totCair), fmtRp(totSisa), totPct, '', '']);
+
+      doc.setFontSize(13);
+      doc.setFont('helvetica', 'bold');
+      doc.text('LAPORAN REALISASI ANGGARAN DANA DESA (ADD) TA 2026', 14, 14);
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Kabupaten Alor • Mode: ${modeLabel} • Dicetak: ${nowStr}`, 14, 20);
+      doc.text(`Cakupan: ${ctx.desc} • Selesai: ${totSelesai}/${ctx.list.length} Desa • Pagu: ${fmtRp(totPagu)} • Cair: ${fmtRp(totCair)} (${totPct}) • Sisa: ${fmtRp(totSisa)}`, 14, 25);
+
+      doc.autoTable({
+        startY: 29,
+        head: [['No', 'Kecamatan', 'Desa', 'Capaian Bln', 'Pagu', 'Sudah Cair', 'Sisa Belum Cair', '%', 'Status', 'Tahapan (P1-P4+)']],
+        body,
+        theme: 'grid',
+        styles: { fontSize: 7.5, cellPadding: 1.8, overflow: 'linebreak' },
+        headStyles: { fillColor: [15, 23, 42], textColor: 255, fontStyle: 'bold' },
+        columnStyles: {
+          0: { halign: 'center', cellWidth: 9 },
+          1: { cellWidth: 28 },
+          2: { cellWidth: 28 },
+          3: { cellWidth: 24 },
+          4: { halign: 'right', cellWidth: 29 },
+          5: { halign: 'right', cellWidth: 29 },
+          6: { halign: 'right', cellWidth: 29 },
+          7: { halign: 'right', cellWidth: 13 },
+          8: { halign: 'center', cellWidth: 16 },
+          9: { cellWidth: 'auto' }
+        },
+        didParseCell: (data) => {
+          if (data.row.index === body.length - 1) {
+            data.cell.styles.fontStyle = 'bold';
+            data.cell.styles.fillColor = [226, 232, 240];
+          }
+        },
+        didDrawPage: (data) => {
+          const pgCount = doc.internal.getNumberOfPages();
+          doc.setFontSize(7.5);
+          doc.setTextColor(100);
+          doc.text(`Dashboard ADD Kab. Alor 2026 • ${ctx.desc} • Hal ${data.pageNumber} dari ${pgCount}`, 14, doc.internal.pageSize.getHeight() - 7);
+        }
+      });
+
+      const fname = scope === 'filtered'
+        ? `Laporan_ADD_Alor_2026_Filter_${activeMode}.pdf`
+        : `Laporan_ADD_Alor_2026_Keseluruhan_${activeMode}.pdf`;
+      doc.save(fname);
+      showToast(`PDF (${ctx.list.length} desa) berhasil dibuat.`);
+    }
+
     function switchTab(tabName) {
+      activeTab = tabName;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('tab-' + tabName).classList.remove('hidden');
       document.querySelectorAll('.tab-btn').forEach(b => {
@@ -1140,15 +1403,7 @@
 
     // Mode Switcher
     document.querySelectorAll('.mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeMode = btn.dataset.mode;
-        document.querySelectorAll('.mode-btn').forEach(b => {
-          b.className = b.dataset.mode === activeMode
-            ? 'mode-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-900 text-white'
-            : 'mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200';
-        });
-        refreshAll();
-      });
+      btn.addEventListener('click', () => setMode(btn.dataset.mode));
     });
 
     // Init dropdowns
@@ -1187,7 +1442,28 @@
       document.getElementById(id).addEventListener('change', updateEditPreview);
     });
 
-    document.getElementById('btn-open-export').addEventListener('click', () => document.getElementById('export-modal').classList.remove('hidden'));
+    document.getElementById('btn-open-export').addEventListener('click', () => {
+      const ctx = getActiveFilterContext();
+      document.getElementById('lbl-pdf-filtered').textContent = `Export PDF Filter Aktif (${ctx.list.length} Desa)`;
+      document.getElementById('export-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-pdf-all').addEventListener('click', () => {
+      document.getElementById('export-modal').classList.add('hidden');
+      generatePDF('all');
+    });
+    document.getElementById('btn-pdf-filtered').addEventListener('click', () => {
+      document.getElementById('export-modal').classList.add('hidden');
+      generatePDF('filtered');
+    });
+    document.getElementById('btn-pdf-kec').addEventListener('click', () => {
+      document.getElementById('export-modal').classList.add('hidden');
+      generatePDF('kecamatan');
+    });
+    document.getElementById('btn-pdf-kec-quick').addEventListener('click', () => generatePDF('kecamatan'));
+    document.getElementById('btn-pdf-all-quick').addEventListener('click', () => generatePDF('all'));
+    document.getElementById('btn-pdf-semua').addEventListener('click', () => generatePDF('filtered', getSemuaFiltered()));
+    document.getElementById('btn-pdf-belum').addEventListener('click', () => generatePDF('filtered', getBelumFiltered()));
+    document.getElementById('btn-pdf-desember').addEventListener('click', () => generatePDF('filtered', getDateFiltered()));
     document.getElementById('export-close').addEventListener('click', () => document.getElementById('export-modal').classList.add('hidden'));
     document.getElementById('modal-close').addEventListener('click', () => document.getElementById('detail-modal').classList.add('hidden'));
     document.getElementById('btn-audit-info').addEventListener('click', () => document.getElementById('audit-modal').classList.remove('hidden'));
